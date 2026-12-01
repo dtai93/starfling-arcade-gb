@@ -43,12 +43,22 @@ export function drawCandleBoats(ctx, boats, time) {
 
 export function drawCandleThief(ctx, enemy) {
   ctx.save(); ctx.translate(enemy.x, enemy.y);
-  ctx.fillStyle = "#dbc5a2"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 4;
+  ctx.shadowColor = "#d8a8ff"; ctx.shadowBlur = 15;
+  ctx.fillStyle = "#c8a9d8"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.ellipse(0, 0, 15, 10, 0, 0, 7); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(-13, -10, 10, 15, -0.5, 0, 7); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(13, -10, 10, 15, 0.5, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#f9e6ff"; ctx.beginPath(); ctx.arc(-14, -12, 4, 0, Math.PI * 2);
+  ctx.arc(14, -12, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#35213f"; ctx.beginPath(); ctx.arc(-13, -12, 2, 0, Math.PI * 2);
+  ctx.arc(15, -12, 2, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 3;
   for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(side * 6, 6); ctx.lineTo(side * 15, 24); ctx.stroke(); }
+  ctx.strokeStyle = "#e8c377"; ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(side * 7, -8); ctx.quadraticCurveTo(side * 13, -27, side * 23, -25); ctx.stroke();
+  }
   ctx.restore();
   ctx.font = "bold 17px Trebuchet MS"; ctx.textAlign = "center";
   ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 28);

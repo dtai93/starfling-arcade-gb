@@ -320,7 +320,7 @@ function render() {
     else if (enemy.kind === "RAIN IMP") { drawRainImp(ctx, enemy); drawRainShots(ctx, enemy); }
   }
   drawStar(ctx, star);
-  drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
+  drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown, sceneTime);
   drawPops(ctx, pops);
   drawCallouts(ctx, callouts);
   drawGrazeSparks(ctx, grazeSparks);

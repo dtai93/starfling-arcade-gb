@@ -9,8 +9,18 @@ export function updateSoot(enemy, dt, time) {
 }
 
 export function drawSoot(ctx, enemy) {
-  ctx.fillStyle = "#8c7c9f"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.shadowColor = "#d9b8ff"; ctx.shadowBlur = 16;
+  ctx.fillStyle = "#665b84"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(enemy.x - 12, enemy.y + 3, enemy.radius * .72, 0, Math.PI * 2);
+  ctx.arc(enemy.x + 10, enemy.y - 5, enemy.radius * .77, 0, Math.PI * 2);
+  ctx.arc(enemy.x + 1, enemy.y + 12, enemy.radius * .54, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = "rgba(228,202,255,.75)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(enemy.x - 2, enemy.y - 3, enemy.radius - 3, 3.5, 5.7); ctx.stroke();
+  ctx.fillStyle = "#a99ab9"; ctx.beginPath();
+  ctx.arc(enemy.x - 24, enemy.y - 16, 3, 0, Math.PI * 2);
+  ctx.arc(enemy.x + 27, enemy.y + 13, 4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#d8c8dd"; ctx.beginPath(); ctx.arc(enemy.x - 8, enemy.y - 7, 6, 0, 7); ctx.fill();
   ctx.fillStyle = "#24192e"; ctx.beginPath(); ctx.arc(enemy.x + 8, enemy.y - 4, 4, 0, 7); ctx.fill();
   ctx.font = "bold 18px Trebuchet MS"; ctx.textAlign = "center";

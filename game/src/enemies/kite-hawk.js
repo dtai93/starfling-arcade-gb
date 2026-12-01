@@ -21,10 +21,17 @@ export function updateHawk(enemy, player, dt) {
 
 export function drawHawk(ctx, enemy) {
   ctx.save(); ctx.translate(enemy.x, enemy.y);
+  ctx.shadowColor = "#ffd05c"; ctx.shadowBlur = 17;
   ctx.fillStyle = "#e94b4c"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(-34, -9); ctx.lineTo(-8, -1); ctx.lineTo(0, 18);
   ctx.lineTo(10, -1); ctx.lineTo(36, -12); ctx.lineTo(9, -15); ctx.lineTo(0, -4); ctx.lineTo(-9, -16); ctx.closePath();
-  ctx.fill(); ctx.stroke(); ctx.fillStyle = "#ffdb68"; ctx.beginPath(); ctx.arc(2, -4, 5, 0, 7); ctx.fill();
+  ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#ffd05c"; ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(-26, -8); ctx.lineTo(-8, -3); ctx.moveTo(26, -9); ctx.lineTo(9, -3); ctx.stroke();
+  ctx.fillStyle = "#ffdb68"; ctx.beginPath(); ctx.arc(2, -4, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1b1430"; ctx.beginPath(); ctx.arc(4, -4, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#f4b24c"; ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(0, 15); ctx.lineTo(-7, 28); ctx.lineTo(0, 24); ctx.lineTo(7, 31); ctx.stroke();
   ctx.restore();
   if (enemy.state === "warn") drawTelegraph(ctx, enemy.x, enemy.y + 38, enemy.side);
   if (enemy.state === "warn" || enemy.state === "dive") {

@@ -37,14 +37,17 @@ export function drawFirecrackerToad(ctx, enemy) {
   if (enemy.blast > 0) {
     const alpha = enemy.blast / 0.34;
     ctx.save(); ctx.globalAlpha = alpha;
-    ctx.strokeStyle = "#ffb642"; ctx.lineWidth = 23;
+    ctx.shadowColor = "#ffb642"; ctx.shadowBlur = 22;
+    ctx.strokeStyle = "#f65b49"; ctx.lineWidth = 31;
     ctx.beginPath(); ctx.moveTo(enemy.x - 112, enemy.y); ctx.lineTo(enemy.x + 112, enemy.y);
     ctx.moveTo(enemy.x, enemy.y - 112); ctx.lineTo(enemy.x, enemy.y + 112); ctx.stroke();
-    ctx.strokeStyle = "#fff2a1"; ctx.lineWidth = 8; ctx.stroke();
+    ctx.strokeStyle = "#ffe18a"; ctx.lineWidth = 10; ctx.stroke();
+    ctx.fillStyle = "#fff2a1"; ctx.beginPath(); ctx.arc(enemy.x, enemy.y, 23, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   if (!enemy.alive) return;
   ctx.save(); ctx.translate(enemy.x, enemy.y);
+  ctx.shadowColor = "#a8ef78"; ctx.shadowBlur = 15;
   ctx.fillStyle = "#71ae62"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.ellipse(0, 3, 31, 23, 0, 0, 7); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.ellipse(-18, -13, 11, 12, 0, 0, 7); ctx.ellipse(18, -13, 11, 12, 0, 0, 7); ctx.fill(); ctx.stroke();

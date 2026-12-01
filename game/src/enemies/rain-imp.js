@@ -32,10 +32,15 @@ export function updateRainImp(enemy, player, dt) {
 export function drawRainImp(ctx, enemy) {
   if (enemy.timer > 1.45) drawTelegraph(ctx, enemy.x, enemy.y + 43, 1);
   ctx.save(); ctx.translate(enemy.x, enemy.y);
+  ctx.shadowColor = "#74e8fa"; ctx.shadowBlur = 18;
   ctx.fillStyle = "#64c9df"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(-13, 2, 16, 0, 7); ctx.arc(5, -8, 21, 0, 7); ctx.arc(20, 3, 14, 0, 7); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#fff0bc"; ctx.beginPath(); ctx.arc(2, -8, 5, 0, 7); ctx.fill();
-  ctx.fillStyle = "#1b1430"; ctx.beginPath(); ctx.arc(4, -8, 2.5, 0, 7); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#d6f8ff"; ctx.lineWidth = 3; ctx.beginPath();
+  ctx.moveTo(-18, -15); ctx.quadraticCurveTo(-31, -31, -40, -23);
+  ctx.moveTo(14, -23); ctx.quadraticCurveTo(22, -39, 34, -28); ctx.stroke();
+  ctx.fillStyle = "#fff0bc"; ctx.beginPath(); ctx.ellipse(8, -8, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#1b1430"; ctx.beginPath(); ctx.arc(10, -8, 2.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
   ctx.font = "bold 17px Trebuchet MS"; ctx.textAlign = "center";
   ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 34);
