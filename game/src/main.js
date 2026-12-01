@@ -33,6 +33,8 @@ import { drawAttract } from "./ui/title-attract.js";
 import { loadScores, saveRun } from "./core/storage.js";
 import { drawCallouts, makeCallouts, triggerCallout, updateCallouts } from "./render/callouts.js";
 import { evaluateFeats } from "./play/feats.js";
+import { burstParticles, drawParticles, updateParticles } from "./render/particles.js";
+import { drawScreenFx, impactScreen, makeScreenFx, shakeWorld, stopForFrames, updateScreenFx } from "./render/screen-fx.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -57,6 +59,8 @@ let waveDirector = makeWaveDirector();
 let hiScores = loadScores();
 let eclipseBoss = null;
 let callouts = makeCallouts();
+let particles = [];
+const screenFx = makeScreenFx();
 let damageCount = 0, feverActivations = 0, bossesDefeated = 0, grazeCount = 0, longFlings = 0;
 let totalCandlesSaved = 0;
 let waveScores = [];
@@ -79,6 +83,8 @@ function restart() {
   waveDirector = makeWaveDirector();
   eclipseBoss = null;
   callouts = makeCallouts();
+  particles = [];
+  screenFx.shake = 0; screenFx.flash = 0; screenFx.hitStop = 0;
   damageCount = 0; feverActivations = 0; bossesDefeated = 0; grazeCount = 0;
   longFlings = 0; totalCandlesSaved = 0;
   waveScores = [];
@@ -88,6 +94,11 @@ function rewardPop(target) {
   star.chain++;
   maxChain = Math.max(maxChain, star.chain);
   if (star.chain >= 4) triggerCallout(callouts, `${star.chain}-STAR CHAIN!`);
+  burstParticles(particles, target.x, target.y, star.chain >= 4 ? 25 : 11);
+  if (star.chain >= 4) {
+    stopForFrames(screenFx, 4);
+    impactScreen(screenFx, 7, .28);
+  } else impactScreen(screenFx, 2, .08);
   if (chargeFever(fever, star.chain)) {
     feverActivations++;
     playTone(880, 0.3); triggerCallout(callouts, "FEVER!");
@@ -105,6 +116,8 @@ function currentScoreMultiplier() {
 function playerDamaged(target, cause) {
   if (player.invulnerable > 0 || deathTimer > 0) return;
   damageCount++;
+  impactScreen(screenFx, 11, .38);
+  burstParticles(particles, player.x, player.y - 20, 20, ["#ff665d", "#ffd77a", "#fff0cf"]);
   loseLife(lifeCredits);
   deathTimer = 0.6; player.invulnerable = 0.9;
   deathTarget = { x: target.x, y: target.y, radius: target.radius || 12 };
@@ -137,6 +150,8 @@ function update(dt) {
   }
   sceneTime += dt;
   updateCallouts(callouts, dt);
+  particles = updateParticles(particles, dt);
+  updateScreenFx(screenFx, dt);
   if (gameState.mode !== "title") elapsed += dt;
   updateFever(fever, dt);
   star.fever = fever.timer > 0;
@@ -285,6 +300,14 @@ function prepareShot() {
   waveScores = shotName === "gameover"
     ? [11200, 23600, 19800, 35100, 30200, 48600, 41500, 59300, 52800, 72100, 68100, 186920]
     : [];
+  particles = [];
+  screenFx.shake = 0; screenFx.flash = 0; screenFx.hitStop = 0;
+  if (shotName === "cover") {
+    burstParticles(particles, 820, 195, 48, ["#ffda78", "#f27662", "#7ed5d0"]);
+    burstParticles(particles, 880, 425, 22, ["#ffe18a", "#f65b49", "#fff0b5"]);
+  } else if (shotName === "boss") {
+    burstParticles(particles, 715, 525, 18, ["#ffe08a", "#ffb65f", "#fff4c4"]);
+  }
   damageCount = shotName === "gameover" ? 1 : 0;
   feverActivations = shotName === "boss" ? 1 : 0;
   bossesDefeated = 0; grazeCount = 0; longFlings = 0;
@@ -307,6 +330,8 @@ function prepareShot() {
 prepareShot();
 
 function render() {
+  ctx.save();
+  shakeWorld(ctx, screenFx, sceneTime);
   drawRiver(ctx, sceneTime, eclipseBoss);
   drawBossTongue(ctx, eclipseBoss);
   drawBossStatus(ctx, eclipseBoss);
@@ -324,6 +349,9 @@ function render() {
   drawPops(ctx, pops);
   drawCallouts(ctx, callouts);
   drawGrazeSparks(ctx, grazeSparks);
+  drawParticles(ctx, particles);
+  ctx.restore();
+  drawScreenFx(ctx, screenFx, lifeCredits.lives);
   if (!shotName) drawWaveCard(ctx, wave, waveCardTimer, {
     phase: waveDirector.phase, pattern: patternForWave(wave),
     candles: candleBoats.filter((boat) => boat.alive).length,
@@ -359,7 +387,11 @@ function frame(now) {
   if (!previous) previous = now;
   accumulator += Math.min((now - previous) / 1000, 0.1);
   previous = now;
-  while (accumulator >= STEP && !window.__shotReady) { update(STEP); accumulator -= STEP; }
+  while (accumulator >= STEP && !window.__shotReady) {
+    if (screenFx.hitStop > 0) screenFx.hitStop--;
+    else update(STEP);
+    accumulator -= STEP;
+  }
   render();
   requestAnimationFrame(frame);
 }
