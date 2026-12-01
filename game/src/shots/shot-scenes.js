@@ -66,7 +66,7 @@ export function drawShotDecor(ctx, name) {
     label(ctx, "HAWKS DIVE ON 3", 640, 168);
     badge(ctx, "HOLD · AIM · RELEASE", 1010, 690, "#fff0bc");
   } else if (name === "boss") {
-    drawBoss(ctx); label(ctx, "ECLIPSE TOAD · MOON 60%", 890, 135);
+    label(ctx, "ECLIPSE TOAD · MOON 60%", 890, 135);
     bossBar(ctx, "MOON", 153, 0.6, "#f5d276");
     bossBar(ctx, "BOSS HP", 184, 0.72, "#f27467");
     drawFan(ctx, 715, 525); label(ctx, "WEAK SPOT x3", 655, 615); label(ctx, "FEVER x2", 1065, 720);
