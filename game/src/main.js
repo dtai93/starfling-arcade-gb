@@ -329,14 +329,6 @@ function render() {
   if (gameState.mode === "title") drawAttract(ctx, sceneTime, hiScores);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);
-  if (gameState.mode === "title") {
-    ctx.fillStyle = "rgba(18,18,43,.62)"; ctx.fillRect(285, 115, 710, 300);
-    plate("STARFLING", 640, 185, 68); plate("MID-AUTUMN NIGHT · THU BON RIVER", 640, 232, 24);
-    plate("HOW TO FLING", 640, 290, 28);
-    plate("HOLD MOUSE TO AIM · RELEASE TO FLING", 640, 329, 22);
-    plate("THE STAR RETURNS · CATCH IT TO THROW AGAIN", 640, 363, 21);
-    plate("PRESS ENTER TO BEGIN", 640, 465, 26);
-  }
   if (gameState.mode === "pause") plate("PAUSED · P TO RETURN", 640, 390, 40);
   const best = shotName ? 210000 : Math.max(210000, hiScores[0]?.score ?? 0);
   if (gameState.mode === "gameover") drawGameOver(ctx, {

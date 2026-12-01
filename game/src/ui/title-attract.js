@@ -24,4 +24,19 @@ export function drawAttract(ctx, time, scores) {
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#f3ca70"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(1023, 622, 188, 33, 9); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#fff1c8"; ctx.font = "bold 17px Trebuchet MS"; ctx.fillText("DAILY SEED 7", 1117, 645);
+
+  ctx.fillStyle = "rgba(18,18,43,.94)"; ctx.strokeStyle = "#f3ca70"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(275, 120, 730, 355, 20); ctx.fill(); ctx.stroke();
+  ctx.textAlign = "center"; ctx.fillStyle = "#ffdf85"; ctx.font = "bold 68px Trebuchet MS";
+  ctx.fillText("STARFLING", 640, 200);
+  ctx.fillStyle = "#fff1c8"; ctx.font = "bold 22px Trebuchet MS";
+  ctx.fillText("MID-AUTUMN NIGHT · THU BON RIVER", 640, 239);
+  ctx.fillStyle = "#ffe080"; ctx.font = "bold 28px Trebuchet MS";
+  ctx.fillText("HOW TO FLING", 640, 292);
+  ctx.fillStyle = "#fff0bc"; ctx.font = "bold 23px Trebuchet MS";
+  ctx.fillText("1 · HOLD MOUSE TO AIM", 640, 333);
+  ctx.fillText("2 · RELEASE · STAR RETURNS", 640, 369);
+  ctx.fillText("3 · CATCH IT TO THROW AGAIN", 640, 405);
+  ctx.fillStyle = "#ffdf85"; ctx.font = "bold 25px Trebuchet MS";
+  ctx.fillText("PRESS ENTER TO BEGIN", 640, 450);
 }
