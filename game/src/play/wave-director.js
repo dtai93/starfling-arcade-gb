@@ -10,7 +10,7 @@ export function updateWaveDirector(director, dt) {
   const pattern = patternForWave(director.wave);
   director.timer += dt;
   if (director.phase === "breather") {
-    if (director.timer >= 2) {
+    if (director.timer + dt * 1e-6 >= 2) {
       director.wave++;
       director.phase = "active";
       director.timer = 0;
@@ -20,7 +20,7 @@ export function updateWaveDirector(director, dt) {
     }
   } else {
     director.spawnTimer += dt;
-    if (director.timer >= pattern.duration) {
+    if (director.timer + dt * 1e-6 >= pattern.duration) {
       director.phase = "breather";
       director.timer = 0;
       waveCleared = true;

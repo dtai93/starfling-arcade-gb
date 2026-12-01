@@ -1,9 +1,11 @@
 // Describe deterministic gameplay states used to compose the four real-game captures.
 import { makeHawk } from "../enemies/kite-hawk.js";
 import { makeSoot } from "../enemies/soot-puff.js";
+import { makeFirecrackerToad } from "../enemies/firecracker-toad.js";
+import { makeRainImp } from "../enemies/rain-imp.js";
 
 export function shotPreset(name) {
-  const scene = { mode: "play", score: 128450, wave: 7, lives: 3, x: 470, pointer: { x: 830, y: 430, held: true }, enemies: [], callout: "5-STAR CHAIN!" };
+  const scene = { mode: "play", score: 128450, wave: 7, lives: 3, candlesRemaining: 5, x: 470, pointer: { x: 830, y: 430, held: true }, enemies: [], callout: "5-STAR CHAIN!" };
   if (name === "aim") {
     scene.score = 48200; scene.wave = 3; scene.x = 455; scene.callout = "HOLD · AIM · RELEASE";
     scene.pointer = { x: 915, y: 440, held: true };
@@ -18,13 +20,34 @@ export function shotPreset(name) {
     scene.callout = "HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS";
     const culprit = makeHawk(650, 505); culprit.state = "warn"; scene.enemies = [culprit];
   } else {
+    scene.candlesRemaining = 4;
+    const toad = makeFirecrackerToad(870, 430, 1);
+    toad.blast = 0.34;
+    const leftImp = rainFan(235, 330, scene.x, 565);
+    const rightImp = rainFan(1050, 330, scene.x, 565);
     scene.enemies = [
       makeHawk(730, 220, 1), makeHawk(820, 185, -1), makeHawk(910, 220, -1),
       makeSoot(285, 208, 0), makeSoot(365, 165, 1.4), makeSoot(1030, 245, 2.2),
+      toad, leftImp, rightImp,
     ];
     for (const e of scene.enemies) if (e.kind === "KITE HAWK") e.state = "warn";
   }
   return scene;
+}
+
+function rainFan(x, y, targetX, targetY) {
+  const imp = makeRainImp(x, y);
+  imp.timer = 1.8;
+  const center = Math.atan2(targetY - y, targetX - x);
+  for (const spread of [-0.42, -0.21, 0, 0.21, 0.42]) {
+    const angle = center + spread;
+    imp.shots.push({
+      x: x + Math.cos(angle) * 82, y: y + Math.sin(angle) * 82,
+      vx: Math.cos(angle) * 215, vy: Math.sin(angle) * 215,
+      radius: 8, alive: true, grazed: false,
+    });
+  }
+  return imp;
 }
 
 export function drawShotDecor(ctx, name) {
@@ -33,7 +56,7 @@ export function drawShotDecor(ctx, name) {
     ctx.fillStyle = "#fff1bd"; ctx.font = "bold 52px Trebuchet MS";
     ctx.strokeStyle = "#251836"; ctx.lineWidth = 12; ctx.strokeText("5-STAR CHAIN!", 0, 0);
     ctx.fillText("5-STAR CHAIN!", 0, 0); ctx.restore();
-    drawBurst(ctx, 870, 305); drawConfetti(ctx, 820, 195); drawFan(ctx, 1020, 250);
+    drawConfetti(ctx, 820, 195);
     badge(ctx, "+150 x5", 690, 365, "#ffd75f"); badge(ctx, "GRAZE +50", 330, 520, "#8de8e1");
     label(ctx, "4 / 5 CANDLES", 1060, 694);
   } else if (name === "aim") {

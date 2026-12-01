@@ -157,7 +157,7 @@ function update(dt) {
       } else if (type === "hawk") {
         const enemy = makeHawk(x, 100, x < player.x ? 1 : -1);
         enemy.speedScale = waveTick.pattern.speed; enemies.push(enemy);
-      } else if (type === "toad") enemies.push(makeFirecrackerToad(x, 430, random() * 6));
+      } else if (type === "toad") enemies.push(makeFirecrackerToad(x, 520, random() * 6));
       else if (type === "thief") enemies.push(makeCandleThief(x, 110, candleBoats));
       else enemies.push(makeRainImp(x, 120));
     }
@@ -176,7 +176,7 @@ function update(dt) {
           if (toadBlastHitsPlayer(player, hit)) playerDamaged(hit, "HIT BY FIRECRACKER TOAD BLAST");
         }
       }
-      if (enemy.alive && playerHit(player, enemy)) {
+      if (enemy.alive && (enemy.kind !== "KITE HAWK" || enemy.state === "dive") && playerHit(player, enemy)) {
         enemy.alive = false;
         playerDamaged(enemy, enemy.kind === "KITE HAWK"
           ? "HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS"
@@ -214,9 +214,20 @@ function prepareShot() {
   score = preset.score; wave = preset.wave; lifeCredits = makeLifeCredits();
   lifeCredits.lives = preset.lives; transitionGame(gameState, preset.mode);
   player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
+  grazeSparks = [];
+  if (shotName === "cover") {
+    const imp = enemies.find((enemy) => enemy.kind === "RAIN IMP");
+    if (imp) {
+      const passingShot = { x: player.x + 60, y: player.y, radius: 8, alive: true, grazed: false };
+      imp.shots.push(passingShot);
+      updateGraze(player, [passingShot], grazeSparks, 0);
+    }
+  }
+  candleBoats = makeCandleFleet();
+  for (let i = preset.candlesRemaining; i < candleBoats.length; i++) candleBoats[i].alive = false;
   player.dashCooldown = shotName === "boss" ? 0.68 : 0;
   maxChain = shotName === "gameover" ? 9 : 0;
-  candlesSaved = shotName === "gameover" ? 31 : 5;
+  candlesSaved = shotName === "gameover" ? 31 : preset.candlesRemaining;
   waveCardTimer = 0;
   fever = makeFever();
   fever.meter = shotName === "cover" ? 0.8 : shotName === "aim" ? 0.3 : 1;
