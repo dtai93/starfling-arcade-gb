@@ -19,6 +19,8 @@ import { drawShotDecor, shotPreset } from "./shots/shot-scenes.js";
 import { drawDeathReason } from "./ui/death-reason.js";
 import { playTone, toggleMute } from "./audio/synth.js";
 import { chargeFever, makeFever, updateFever } from "./play/festival-fever.js";
+import { drawWaveCard } from "./ui/wave-card.js";
+import { drawAttract } from "./ui/title-attract.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -29,12 +31,13 @@ window.__shotReady = false;
 let player = makePlayer();
 let star = makeStar();
 let enemies = [], pops = [], nextSpawn = 1.2, spawnCount = 0;
-let mode = "title", elapsed = 0, score = 0, wave = 1, lives = 3;
+let mode = "title", elapsed = 0, sceneTime = 0, score = 0, wave = 1, lives = 3;
 let accumulator = 0, previous = 0;
 let deathTimer = 0, deathTarget = null, deathCause = "", pendingGameOver = false;
 let muted = false;
 let maxChain = 0, candlesSaved = 5;
 let fever = makeFever();
+let waveCardTimer = 0;
 
 function plate(text, x, y, size = 25) {
   ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
@@ -44,10 +47,11 @@ function plate(text, x, y, size = 25) {
 
 function restart() {
   player = makePlayer(); star = makeStar(); enemies = []; pops = [];
-  nextSpawn = 1.2; spawnCount = 0; mode = "play"; elapsed = 0; score = 0; wave = 1; lives = 3;
+  nextSpawn = 1.2; spawnCount = 0; mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1; lives = 3;
   deathTimer = 0; deathTarget = null; deathCause = ""; pendingGameOver = false;
   maxChain = 0; candlesSaved = 5;
   fever = makeFever();
+  waveCardTimer = 2.2;
 }
 
 function update(dt) {
@@ -63,20 +67,25 @@ function update(dt) {
     if (tapped("p")) mode = "play";
     endInputFrame(); return;
   }
-  elapsed += dt;
+  sceneTime += dt;
+  if (mode !== "title") elapsed += dt;
   updateFever(fever, dt);
   star.fever = fever.timer > 0;
-  if (mode === "title" && (tapped("enter") || tapped(" "))) mode = "play";
+  const pointer = pointerState();
+  const dailySeedClick = pointer.released && pointer.x >= 1023 && pointer.x <= 1211 && pointer.y >= 622 && pointer.y <= 655;
+  if (mode === "title" && (tapped("enter") || tapped(" ") || dailySeedClick)) { mode = "play"; waveCardTimer = 2.2; }
   if (tapped("p") && mode === "play") mode = "pause";
   else if (tapped("p") && mode === "pause") mode = "play";
   if (mode === "play") {
+    waveCardTimer = Math.max(0, waveCardTimer - dt);
     const direction = Number(held("d") || held("arrowright")) - Number(held("a") || held("arrowleft"));
     if (tapped(" ") && player.dashCooldown === 0) playTone(180, 0.16, "sawtooth");
     const pointer = pointerState();
     if (pointer.released && star.mode === "ready" && star.charge > 0) playTone(340, 0.18, "sawtooth");
     updatePlayer(player, { direction, dash: tapped(" ") }, dt);
     updateStar(star, player, pointer, dt);
-    if (elapsed > 26) wave = Math.floor(elapsed / 26) + 1;
+    const nextWave = Math.floor(elapsed / 26) + 1;
+    if (nextWave > wave) { wave = nextWave; waveCardTimer = 2.2; }
     if (elapsed >= nextSpawn) {
       const x = 130 + random() * 1020;
       enemies.push(spawnCount++ % 3 === 2 ? makeHawk(x, 100, x < player.x ? 1 : -1) : makeSoot(x, 105, random() * 6));
@@ -128,6 +137,7 @@ function prepareShot() {
   player.dashCooldown = shotName === "boss" ? 0.68 : 0;
   maxChain = shotName === "gameover" ? 9 : 0;
   candlesSaved = shotName === "gameover" ? 31 : 5;
+  waveCardTimer = 0;
   fever = makeFever();
   fever.meter = shotName === "cover" ? 0.8 : shotName === "aim" ? 0.3 : 1;
   if (shotName === "boss") fever.timer = 8;
@@ -146,7 +156,7 @@ function prepareShot() {
 prepareShot();
 
 function render() {
-  drawRiver(ctx, elapsed);
+  drawRiver(ctx, sceneTime);
   drawAimArc(ctx, player, pointerState());
   for (const enemy of enemies) {
     if (enemy.kind === "SOOT PUFF") drawSoot(ctx, enemy);
@@ -155,6 +165,8 @@ function render() {
   drawStar(ctx, star);
   drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
   drawPops(ctx, pops);
+  if (!shotName) drawWaveCard(ctx, wave, waveCardTimer);
+  if (mode === "title") drawAttract(ctx, sceneTime);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);
   if (mode === "title") {
