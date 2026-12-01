@@ -32,6 +32,7 @@ import { drawWaveCard } from "./ui/wave-card.js";
 import { drawAttract } from "./ui/title-attract.js";
 import { loadScores, saveRun } from "./core/storage.js";
 import { drawCallouts, makeCallouts, triggerCallout, updateCallouts } from "./render/callouts.js";
+import { evaluateFeats } from "./play/feats.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -56,6 +57,8 @@ let waveDirector = makeWaveDirector();
 let hiScores = loadScores();
 let eclipseBoss = null;
 let callouts = makeCallouts();
+let damageCount = 0, feverActivations = 0, bossesDefeated = 0, grazeCount = 0, longFlings = 0;
+let totalCandlesSaved = 0;
 
 function plate(text, x, y, size = 25) {
   ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
@@ -75,6 +78,8 @@ function restart() {
   waveDirector = makeWaveDirector();
   eclipseBoss = null;
   callouts = makeCallouts();
+  damageCount = 0; feverActivations = 0; bossesDefeated = 0; grazeCount = 0;
+  longFlings = 0; totalCandlesSaved = 0;
 }
 
 function rewardPop(target) {
@@ -82,6 +87,7 @@ function rewardPop(target) {
   maxChain = Math.max(maxChain, star.chain);
   if (star.chain >= 4) triggerCallout(callouts, `${star.chain}-STAR CHAIN!`);
   if (chargeFever(fever, star.chain)) {
+    feverActivations++;
     playTone(880, 0.3); triggerCallout(callouts, "FEVER!");
   }
   const pop = scorePop(star.chain, target.x, target.y, star.long);
@@ -96,6 +102,7 @@ function currentScoreMultiplier() {
 
 function playerDamaged(target, cause) {
   if (player.invulnerable > 0 || deathTimer > 0) return;
+  damageCount++;
   loseLife(lifeCredits);
   deathTimer = 0.6; player.invulnerable = 0.9;
   deathTarget = { x: target.x, y: target.y, radius: target.radius || 12 };
@@ -144,6 +151,7 @@ function update(dt) {
     if (tapped(" ") && player.dashCooldown === 0) playTone(180, 0.16, "sawtooth");
     const pointer = pointerState();
     if (pointer.released && star.mode === "ready" && star.charge > 0) playTone(340, 0.18, "sawtooth");
+    if (pointer.released && star.mode === "ready" && star.charge >= 0.6) longFlings++;
     updatePlayer(player, { direction, dash: tapped(" ") }, dt);
     const starWasAway = star.mode !== "ready";
     updateStar(star, player, pointer, dt);
@@ -158,6 +166,7 @@ function update(dt) {
     if (waveTick.waveCleared) {
       score += Math.round(2000 * currentScoreMultiplier());
       candlesSaved = candleBoats.filter((boat) => boat.alive).length;
+      totalCandlesSaved += candlesSaved;
       waveCardTimer = 2;
       loseCandleLife(lifeCredits, candlesSaved);
       if (candlesSaved === 0 && lifeCredits.lives === 0) {
@@ -184,6 +193,7 @@ function update(dt) {
       updateEclipseToad(eclipseBoss, player, dt);
       const weakSpot = bossWeakSpot(eclipseBoss);
       if (weakSpot && starHits(star, [weakSpot]).length && damageBoss(eclipseBoss)) {
+        if (!eclipseBoss.alive) bossesDefeated++;
         triggerCallout(callouts, "WEAK SPOT x3");
         rewardPop({ x: weakSpot.x, y: weakSpot.y });
       }
@@ -222,7 +232,9 @@ function update(dt) {
       }
     }
     const shots = enemies.filter((enemy) => enemy.kind === "RAIN IMP").flatMap((enemy) => enemy.shots);
-    for (const spark of updateGraze(player, shots, grazeSparks, dt)) {
+    const newGrazes = updateGraze(player, shots, grazeSparks, dt);
+    grazeCount += newGrazes.length;
+    for (const spark of newGrazes) {
       score += Math.round(spark.value * currentScoreMultiplier());
     }
     enemies = enemies.filter((enemy) => (enemy.alive || enemy.blast > 0) && enemy.y < 850);
@@ -265,6 +277,10 @@ function prepareShot() {
   player.dashCooldown = shotName === "boss" ? 0.68 : 0;
   maxChain = shotName === "gameover" ? 9 : 0;
   candlesSaved = shotName === "gameover" ? 31 : preset.candlesRemaining;
+  totalCandlesSaved = candlesSaved;
+  damageCount = shotName === "gameover" ? 1 : 0;
+  feverActivations = shotName === "boss" ? 1 : 0;
+  bossesDefeated = 0; grazeCount = 0; longFlings = 0;
   waveCardTimer = 0;
   fever = makeFever();
   fever.meter = shotName === "cover" ? 0.8 : shotName === "aim" ? 0.3 : 1;
@@ -319,6 +335,14 @@ function render() {
   const best = shotName ? 210000 : Math.max(210000, hiScores[0]?.score ?? 0);
   if (gameState.mode === "gameover") drawGameOver(ctx, {
     score, best, wave, chain: maxChain, candles: candlesSaved, cause: deathCause,
+    feats: shotName === "gameover" ? [
+      { name: "10-STAR CHAIN", icon: "10" },
+      { name: "NO-HIT WAVE", icon: "0" },
+      { name: "SAVE ALL CANDLES", icon: "5" },
+    ] : evaluateFeats({
+      score, wave, chain: maxChain, candles: totalCandlesSaved, hits: damageCount,
+      feverActivations, bossesDefeated, grazes: grazeCount, longFlings,
+    }),
     scores: shotName === "gameover" ? undefined : hiScores,
     canContinue: !shotName && lifeCredits.lives === 0 && lifeCredits.credits > 0,
   });

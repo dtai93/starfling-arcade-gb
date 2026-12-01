@@ -45,8 +45,21 @@ export function drawGameOver(ctx, stats = {}) {
   });
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe080"; ctx.font = "bold 22px Trebuchet MS";
   ctx.fillText("RANK", 240, 603); ctx.font = "bold 76px Trebuchet MS"; ctx.fillText("A", 240, 681);
-  ctx.font = "bold 18px Trebuchet MS"; ctx.fillStyle = "#fff0bf";
-  ctx.fillText("10-STAR CHAIN", 465, 604); ctx.fillText("NO-HIT WAVE", 680, 604); ctx.fillText("SAVE ALL CANDLES", 925, 604);
+  const medals = stats.feats || [
+    { name: "10-STAR CHAIN", icon: "10" },
+    { name: "NO-HIT WAVE", icon: "0" },
+    { name: "SAVE ALL CANDLES", icon: "5" },
+  ];
+  const medalX = [465, 680, 925];
+  medals.slice(0, 3).forEach((feat, i) => {
+    const x = medalX[i];
+    ctx.fillStyle = "#ffda78"; ctx.strokeStyle = "#fff1c8"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(x, 598, 23, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#33233a"; ctx.font = "bold 16px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.fillText(feat.icon, x, 604);
+    ctx.fillStyle = "#fff0bf"; ctx.font = "bold 15px Trebuchet MS";
+    ctx.fillText(feat.name, x, 638);
+  });
   ctx.fillStyle = "#ffda78"; ctx.font = "bold 26px Trebuchet MS";
   ctx.fillText(stats.canContinue ? "ENTER: CONTINUE · R: RESTART" : "PRESS R — RESTART INSTANTLY", 720, 678);
 }
