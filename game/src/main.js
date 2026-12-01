@@ -59,6 +59,7 @@ let eclipseBoss = null;
 let callouts = makeCallouts();
 let damageCount = 0, feverActivations = 0, bossesDefeated = 0, grazeCount = 0, longFlings = 0;
 let totalCandlesSaved = 0;
+let waveScores = [];
 
 function plate(text, x, y, size = 25) {
   ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
@@ -80,6 +81,7 @@ function restart() {
   callouts = makeCallouts();
   damageCount = 0; feverActivations = 0; bossesDefeated = 0; grazeCount = 0;
   longFlings = 0; totalCandlesSaved = 0;
+  waveScores = [];
 }
 
 function rewardPop(target) {
@@ -165,6 +167,7 @@ function update(dt) {
     if (waveTick.waveStarted && wave % 5 === 0) eclipseBoss = makeEclipseToadBoss();
     if (waveTick.waveCleared) {
       score += Math.round(2000 * currentScoreMultiplier());
+      waveScores.push(score);
       candlesSaved = candleBoats.filter((boat) => boat.alive).length;
       totalCandlesSaved += candlesSaved;
       waveCardTimer = 2;
@@ -278,6 +281,9 @@ function prepareShot() {
   maxChain = shotName === "gameover" ? 9 : 0;
   candlesSaved = shotName === "gameover" ? 31 : preset.candlesRemaining;
   totalCandlesSaved = candlesSaved;
+  waveScores = shotName === "gameover"
+    ? [11200, 23600, 19800, 35100, 30200, 48600, 41500, 59300, 52800, 72100, 68100, 186920]
+    : [];
   damageCount = shotName === "gameover" ? 1 : 0;
   feverActivations = shotName === "boss" ? 1 : 0;
   bossesDefeated = 0; grazeCount = 0; longFlings = 0;
@@ -335,6 +341,7 @@ function render() {
   const best = shotName ? 210000 : Math.max(210000, hiScores[0]?.score ?? 0);
   if (gameState.mode === "gameover") drawGameOver(ctx, {
     score, best, wave, chain: maxChain, candles: candlesSaved, cause: deathCause,
+    waveScores,
     feats: shotName === "gameover" ? [
       { name: "10-STAR CHAIN", icon: "10" },
       { name: "NO-HIT WAVE", icon: "0" },

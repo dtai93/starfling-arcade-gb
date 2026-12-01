@@ -1,4 +1,6 @@
 // Show the final run report, death explanation, score history, and local table.
+import { drawHiscoreTable } from "./hiscore-table.js";
+
 export function drawGameOver(ctx, stats = {}) {
   const score = Math.floor(stats.score ?? 186920).toLocaleString("en-US");
   const best = Math.floor(stats.best ?? 210000).toLocaleString("en-US");
@@ -33,18 +35,19 @@ export function drawGameOver(ctx, stats = {}) {
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#a98b59"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(178, 386, 502, 158, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#ffe9ad"; ctx.font = "bold 17px Trebuchet MS"; ctx.fillText("SCORE PER WAVE", 198, 413);
-  const values = [20, 35, 29, 48, 41, 63, 54, 72, 59, 83, 76, 97];
+  const values = (stats.waveScores?.length ? stats.waveScores : [20, 35, 29, 48, 41, 63, 54, 72, 59, 83, 76, 97]).slice(-12);
+  const low = Math.min(...values), high = Math.max(...values);
   ctx.strokeStyle = "#ffd45f"; ctx.lineWidth = 5; ctx.beginPath();
-  values.forEach((v, i) => { const x = 200 + i * 39, y = 520 - v; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-  ctx.stroke();
-  ctx.fillStyle = "#fff0bc"; ctx.font = "bold 17px Trebuchet MS"; ctx.fillText("HI-SCORE TABLE · LOCAL", 720, 412);
-  scores.slice(0, 5).forEach((row, i) => {
-    ctx.fillStyle = row.score === Number(score.replaceAll(",", "")) ? "#ffda78" : "#fff0c8";
-    ctx.font = "bold 19px Trebuchet MS";
-    ctx.fillText(`${i + 1}.  ${row.initials}  ${Math.floor(row.score).toLocaleString("en-US")}`, 720, 445 + i * 27);
+  values.forEach((v, i) => {
+    const x = 200 + i * 440 / Math.max(1, values.length - 1);
+    const y = 520 - ((v - low) / Math.max(1, high - low)) * 82;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
   });
+  ctx.stroke();
+  drawHiscoreTable(ctx, scores, Number(score.replaceAll(",", "")));
+  const rank = stats.rank || (stats.score >= 200000 ? "S" : stats.score >= 100000 ? "A" : stats.score >= 50000 ? "B" : "C");
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe080"; ctx.font = "bold 22px Trebuchet MS";
-  ctx.fillText("RANK", 240, 603); ctx.font = "bold 76px Trebuchet MS"; ctx.fillText("A", 240, 681);
+  ctx.fillText("RANK", 240, 603); ctx.font = "bold 76px Trebuchet MS"; ctx.fillText(rank, 240, 681);
   const medals = stats.feats || [
     { name: "10-STAR CHAIN", icon: "10" },
     { name: "NO-HIT WAVE", icon: "0" },
