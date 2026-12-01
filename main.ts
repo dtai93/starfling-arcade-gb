@@ -1,5 +1,5 @@
 // Copy the static game and screenshots, then write the gate's byte-exact dossier.
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -20,6 +20,9 @@ if (!existsSync(gameSource) || !existsSync(screenshotSource)) {
   throw new Error('main.ts requires both game/ and screenshots/ beside it');
 }
 mkdirSync(out, { recursive: true });
-cpSync(gameSource, join(out, 'game'), { recursive: true });
-cpSync(screenshotSource, join(out, 'screenshots'), { recursive: true });
+for (const [source, name] of [[gameSource, 'game'], [screenshotSource, 'screenshots']]) {
+  const destination = join(out, name);
+  rmSync(destination, { recursive: true, force: true });
+  cpSync(source, destination, { recursive: true });
+}
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));

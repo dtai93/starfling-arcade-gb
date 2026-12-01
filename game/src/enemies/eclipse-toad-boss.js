@@ -29,7 +29,7 @@ export function updateEclipseToad(boss, player, dt) {
 
 export function bossWeakSpot(boss) {
   if (!boss || !boss.alive || boss.phase !== "lash") return null;
-  return { x: boss.x - 250, y: boss.tongueY, radius: 34, alive: true, hit: boss.weakHit };
+  return { x: boss.tongueX, y: boss.tongueY, radius: 34, alive: true, hit: boss.weakHit };
 }
 
 export function damageBoss(boss) {
@@ -42,7 +42,7 @@ export function damageBoss(boss) {
 
 export function bossHitsPlayer(boss, player) {
   if (!boss || !boss.alive || boss.phase !== "lash" || boss.lash < 0.7) return false;
-  return Math.hypot(player.x - (boss.x - 250), player.y - boss.tongueY) < 52
+  return Math.hypot(player.x - boss.tongueX, player.y - boss.tongueY) < 52
     && player.invulnerable <= 0;
 }
 
@@ -62,14 +62,34 @@ export function drawEclipseToad(ctx, boss) {
 
 export function drawBossTongue(ctx, boss) {
   if (!boss || !boss.alive || boss.lash <= 0) return;
-  const tipX = boss.x - 250, tipY = boss.tongueY;
+  const tipX = boss.tongueX, tipY = boss.tongueY;
   ctx.strokeStyle = "#ed7180"; ctx.lineWidth = 15; ctx.lineCap = "round";
   ctx.beginPath(); ctx.moveTo(boss.x - 4, boss.y + 45);
-  ctx.quadraticCurveTo(boss.x - 100, boss.y + 150, tipX, tipY); ctx.stroke();
+  ctx.quadraticCurveTo((boss.x + tipX) / 2, boss.y + 150, tipX, tipY); ctx.stroke();
   ctx.fillStyle = "#ffb8a0"; ctx.beginPath(); ctx.arc(tipX, tipY, 20, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 4; ctx.stroke();
   if (boss.phase === "warn") {
     ctx.fillStyle = "#ff5755"; ctx.font = "bold 28px Trebuchet MS"; ctx.textAlign = "center";
     ctx.fillText("⌄  ⌄  ⌄", boss.tongueX, boss.tongueY - 55);
   }
+}
+
+export function drawBossStatus(ctx, boss) {
+  if (!boss || !boss.alive) return;
+  ctx.textAlign = "center"; ctx.fillStyle = "#fff1bd";
+  ctx.font = "bold 21px Trebuchet MS";
+  ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 6;
+  const title = `ECLIPSE TOAD · MOON ${Math.round(boss.moon * 100)}%`;
+  ctx.strokeText(title, 975, 137); ctx.fillText(title, 975, 137);
+  drawBossBar(ctx, "MOON", 153, boss.moon, "#f5d276");
+  drawBossBar(ctx, "BOSS HP", 184, boss.hp / boss.maxHp, "#f27467");
+}
+
+function drawBossBar(ctx, title, y, value, color) {
+  ctx.textAlign = "right"; ctx.font = "bold 16px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
+  ctx.fillText(title, 794, y + 18);
+  ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(805, y, 350, 22, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.roundRect(809, y + 4, 342 * Math.max(0, Math.min(1, value)), 14, 5); ctx.fill();
 }

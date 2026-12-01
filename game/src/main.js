@@ -15,7 +15,7 @@ import { makeHawk, drawHawk, updateHawk } from "./enemies/kite-hawk.js";
 import { makeCandleFleet, makeCandleThief, drawCandleBoats, drawCandleThief, updateCandleThief } from "./enemies/candle-thief.js";
 import { makeFirecrackerToad, drawFirecrackerToad, triggerToadBlast, toadBlastHitsPlayer, updateFirecrackerToad } from "./enemies/firecracker-toad.js";
 import { makeRainImp, drawRainImp, drawRainShots, updateRainImp } from "./enemies/rain-imp.js";
-import { makeEclipseToadBoss, updateEclipseToad, bossWeakSpot, damageBoss, bossHitsPlayer, drawEclipseToad, drawBossTongue } from "./enemies/eclipse-toad-boss.js";
+import { makeEclipseToadBoss, updateEclipseToad, bossWeakSpot, damageBoss, bossHitsPlayer, drawEclipseToad, drawBossTongue, drawBossStatus } from "./enemies/eclipse-toad-boss.js";
 import { drawGrazeSparks, updateGraze } from "./play/graze.js";
 import { makeWaveDirector, updateWaveDirector } from "./play/wave-director.js";
 import { patternForWave } from "./play/wave-patterns.js";
@@ -178,6 +178,7 @@ function update(dt) {
         deathTimer = 0.6; pendingGameOver = true;
       }
       candleBoats = makeCandleFleet();
+      eclipseBoss = null;
     }
     if (waveTick.spawn) {
       const x = 130 + random() * 1020;
@@ -201,7 +202,7 @@ function update(dt) {
         rewardPop({ x: weakSpot.x, y: weakSpot.y });
       }
       if (bossHitsPlayer(eclipseBoss, player)) {
-        playerDamaged({ x: eclipseBoss.x - 250, y: eclipseBoss.tongueY, radius: 25 },
+        playerDamaged({ x: eclipseBoss.tongueX, y: eclipseBoss.tongueY, radius: 25 },
           "HIT BY ECLIPSE TOAD TONGUE — WATCH THE RED CHEVRONS");
       }
     }
@@ -262,7 +263,7 @@ function prepareShot() {
   if (eclipseBoss) {
     eclipseBoss.rise = 1; eclipseBoss.y = 235; eclipseBoss.moon = 0.6;
     eclipseBoss.hp = 6; eclipseBoss.phase = "lash"; eclipseBoss.lash = 1;
-    eclipseBoss.tongueX = player.x; eclipseBoss.tongueY = 500;
+    eclipseBoss.tongueX = 620; eclipseBoss.tongueY = 580;
   }
   lifeCredits.lives = preset.lives; transitionGame(gameState, preset.mode);
   player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
@@ -293,8 +294,8 @@ function prepareShot() {
   if (shotName === "boss") fever.timer = 8;
   star = makeStar();
   if (shotName === "cover" || shotName === "boss") {
-    star.mode = "return"; star.x = shotName === "cover" ? 745 : 690;
-    star.y = shotName === "cover" ? 430 : 500;
+    star.mode = "return"; star.x = shotName === "cover" ? 745 : 620;
+    star.y = shotName === "cover" ? 430 : 580;
     star.chain = shotName === "cover" ? 5 : 3; star.long = true;
     star.fever = shotName === "boss";
   }
@@ -308,6 +309,7 @@ prepareShot();
 function render() {
   drawRiver(ctx, sceneTime, eclipseBoss);
   drawBossTongue(ctx, eclipseBoss);
+  drawBossStatus(ctx, eclipseBoss);
   drawCandleBoats(ctx, candleBoats, sceneTime);
   drawAimArc(ctx, player, pointerState());
   for (const enemy of enemies) {

@@ -17,3 +17,13 @@ Phase 1 foundation
 - Updated the cover with real toad, rain-imp projectiles, and a detector-triggered graze spark.
 - Captured and inspected all four 1280x800 JPEGs and verified the packaged output.
 - Checked wave timing, blast radius, graze scoring, JavaScript syntax, and browser rendering.
+
+## Phase 3 - Boss, fever, game over, feats
+- Added the Eclipse Toad boss on fifth-wave starts, with rising moon cover, warned tongue lashes, a vulnerable tip, and live moon/HP bars.
+- Made the boss target the raft, accept one three-point hit per lash, and leave the scene when its wave ends.
+- Completed eight-second Festival Fever with a gold double-size star, x2 scoring, and a visible countdown.
+- Added fixed-step animated chain, fever, weak-spot, and long-fling catch callouts with risk bonus scoring.
+- Added twelve run-stat feats and medal icons, plus normalized local records with validated three-character initials.
+- Added actual wave-score sparkline data, score-based rank, local hi-score table, and a clearer title attract guide.
+- Refreshed all four 1280x800 game captures and visually checked their HUD, action, score cards, and text placement.
+- Verified the boss state transitions, browser renders, module syntax, and packaged game/dossier output.
