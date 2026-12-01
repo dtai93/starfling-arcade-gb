@@ -16,6 +16,8 @@ import { makeCandleFleet, makeCandleThief, drawCandleBoats, drawCandleThief, upd
 import { makeFirecrackerToad, drawFirecrackerToad, triggerToadBlast, toadBlastHitsPlayer, updateFirecrackerToad } from "./enemies/firecracker-toad.js";
 import { makeRainImp, drawRainImp, drawRainShots, updateRainImp } from "./enemies/rain-imp.js";
 import { drawGrazeSparks, updateGraze } from "./play/graze.js";
+import { makeWaveDirector, updateWaveDirector } from "./play/wave-director.js";
+import { patternForWave } from "./play/wave-patterns.js";
 import { drawHudTop } from "./ui/hud-top.js";
 import { drawKeyHint } from "./ui/key-hint-bar.js";
 import { drawGameOver } from "./ui/game-over-card.js";
@@ -35,7 +37,7 @@ const shotName = new URLSearchParams(location.search).get("shot") || "";
 window.__shotReady = false;
 let player = makePlayer();
 let star = makeStar();
-let enemies = [], pops = [], nextSpawn = 1.2, spawnCount = 0;
+let enemies = [], pops = [];
 let mode = "title", elapsed = 0, sceneTime = 0, score = 0, wave = 1, lives = 3;
 let accumulator = 0, previous = 0;
 let deathTimer = 0, deathTarget = null, deathCause = "", pendingGameOver = false;
@@ -44,6 +46,7 @@ let maxChain = 0, candlesSaved = 5;
 let candleBoats = makeCandleFleet(), grazeSparks = [];
 let fever = makeFever();
 let waveCardTimer = 0;
+let waveDirector = makeWaveDirector();
 let hiScores = loadScores();
 
 function plate(text, x, y, size = 25) {
@@ -54,12 +57,13 @@ function plate(text, x, y, size = 25) {
 
 function restart() {
   player = makePlayer(); star = makeStar(); enemies = []; pops = [];
-  nextSpawn = 1.2; spawnCount = 0; mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1; lives = 3;
+  mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1; lives = 3;
   deathTimer = 0; deathTarget = null; deathCause = ""; pendingGameOver = false;
   maxChain = 0; candlesSaved = 5;
   candleBoats = makeCandleFleet(); grazeSparks = [];
   fever = makeFever();
   waveCardTimer = 2.2;
+  waveDirector = makeWaveDirector();
 }
 
 function rewardPop(target) {
@@ -115,17 +119,28 @@ function update(dt) {
     if (pointer.released && star.mode === "ready" && star.charge > 0) playTone(340, 0.18, "sawtooth");
     updatePlayer(player, { direction, dash: tapped(" ") }, dt);
     updateStar(star, player, pointer, dt);
-    const nextWave = Math.floor(elapsed / 26) + 1;
-    if (nextWave > wave) { wave = nextWave; waveCardTimer = 2.2; }
-    if (elapsed >= nextSpawn) {
+    const waveTick = updateWaveDirector(waveDirector, dt);
+    wave = waveTick.wave;
+    if (waveTick.waveStarted) waveCardTimer = 2.2;
+    if (waveTick.waveCleared) {
+      score += 2000;
+      candlesSaved = candleBoats.filter((boat) => boat.alive).length;
+      waveCardTimer = 2;
+      if (candlesSaved === 0) lives = Math.max(0, lives - 1);
+      candleBoats = makeCandleFleet();
+    }
+    if (waveTick.spawn) {
       const x = 130 + random() * 1020;
-      const kind = spawnCount++ % 6;
-      if (kind === 0) enemies.push(makeSoot(x, 105, random() * 6));
-      else if (kind === 1 || kind === 5) enemies.push(makeHawk(x, 100, x < player.x ? 1 : -1));
-      else if (kind === 2) enemies.push(makeFirecrackerToad(x, 430, random() * 6));
-      else if (kind === 3) enemies.push(makeCandleThief(x, 110, candleBoats));
+      const type = waveTick.spawn;
+      if (type === "soot") {
+        const enemy = makeSoot(x, 105, random() * 6);
+        enemy.speed *= waveTick.pattern.speed; enemies.push(enemy);
+      } else if (type === "hawk") {
+        const enemy = makeHawk(x, 100, x < player.x ? 1 : -1);
+        enemy.speedScale = waveTick.pattern.speed; enemies.push(enemy);
+      } else if (type === "toad") enemies.push(makeFirecrackerToad(x, 430, random() * 6));
+      else if (type === "thief") enemies.push(makeCandleThief(x, 110, candleBoats));
       else enemies.push(makeRainImp(x, 120));
-      nextSpawn += Math.max(0.9, 2.7 - wave * 0.1);
     }
     for (const enemy of enemies) {
       if (enemy.kind === "SOOT PUFF") updateSoot(enemy, dt, elapsed);
@@ -213,7 +228,10 @@ function render() {
   drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
   drawPops(ctx, pops);
   drawGrazeSparks(ctx, grazeSparks);
-  if (!shotName) drawWaveCard(ctx, wave, waveCardTimer);
+  if (!shotName) drawWaveCard(ctx, wave, waveCardTimer, {
+    phase: waveDirector.phase, pattern: patternForWave(wave),
+    candles: candleBoats.filter((boat) => boat.alive).length,
+  });
   if (mode === "title") drawAttract(ctx, sceneTime, hiScores);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);
