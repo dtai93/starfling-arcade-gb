@@ -18,6 +18,7 @@ import { makeRainImp, drawRainImp, drawRainShots, updateRainImp } from "./enemie
 import { drawGrazeSparks, updateGraze } from "./play/graze.js";
 import { makeWaveDirector, updateWaveDirector } from "./play/wave-director.js";
 import { patternForWave } from "./play/wave-patterns.js";
+import { continueWithCredit, loseCandleLife, loseLife, makeLifeCredits } from "./play/lives-credits.js";
 import { drawHudTop } from "./ui/hud-top.js";
 import { drawKeyHint } from "./ui/key-hint-bar.js";
 import { drawGameOver } from "./ui/game-over-card.js";
@@ -38,7 +39,8 @@ window.__shotReady = false;
 let player = makePlayer();
 let star = makeStar();
 let enemies = [], pops = [];
-let mode = "title", elapsed = 0, sceneTime = 0, score = 0, wave = 1, lives = 3;
+let mode = "title", elapsed = 0, sceneTime = 0, score = 0, wave = 1;
+let lifeCredits = makeLifeCredits();
 let accumulator = 0, previous = 0;
 let deathTimer = 0, deathTarget = null, deathCause = "", pendingGameOver = false;
 let muted = false;
@@ -57,7 +59,8 @@ function plate(text, x, y, size = 25) {
 
 function restart() {
   player = makePlayer(); star = makeStar(); enemies = []; pops = [];
-  mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1; lives = 3;
+  mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1;
+  lifeCredits = makeLifeCredits();
   deathTimer = 0; deathTarget = null; deathCause = ""; pendingGameOver = false;
   maxChain = 0; candlesSaved = 5;
   candleBoats = makeCandleFleet(); grazeSparks = [];
@@ -72,17 +75,18 @@ function rewardPop(target) {
   if (chargeFever(fever, star.chain)) playTone(880, 0.3);
   const pop = scorePop(star.chain, target.x, target.y, star.long);
   if (fever.timer > 0) pop.points *= 2;
+  pop.points = Math.round(pop.points * lifeCredits.multiplier);
   score += pop.points; pops.push(pop);
   playTone(480 + star.chain * 72, 0.08);
 }
 
 function playerDamaged(target, cause) {
   if (player.invulnerable > 0 || deathTimer > 0) return;
-  lives = Math.max(0, lives - 1);
+  loseLife(lifeCredits);
   deathTimer = 0.6; player.invulnerable = 0.9;
   deathTarget = { x: target.x, y: target.y, radius: target.radius || 12 };
   deathCause = cause;
-  pendingGameOver = lives === 0;
+  pendingGameOver = lifeCredits.lives === 0;
   playTone(135, 0.34, "sawtooth");
 }
 
@@ -97,7 +101,13 @@ function update(dt) {
     }
     endInputFrame(); return;
   }
-  if (mode === "gameover") { endInputFrame(); return; }
+  if (mode === "gameover") {
+    if (tapped("enter") && continueWithCredit(lifeCredits)) {
+      mode = "play"; pendingGameOver = false; deathCause = ""; deathTarget = null;
+      enemies = []; star = makeStar(); player.invulnerable = 1.1; waveCardTimer = 1.8;
+    }
+    endInputFrame(); return;
+  }
   if (mode === "pause") {
     if (tapped("p")) mode = "play";
     endInputFrame(); return;
@@ -123,10 +133,15 @@ function update(dt) {
     wave = waveTick.wave;
     if (waveTick.waveStarted) waveCardTimer = 2.2;
     if (waveTick.waveCleared) {
-      score += 2000;
+      score += Math.round(2000 * lifeCredits.multiplier);
       candlesSaved = candleBoats.filter((boat) => boat.alive).length;
       waveCardTimer = 2;
-      if (candlesSaved === 0) lives = Math.max(0, lives - 1);
+      loseCandleLife(lifeCredits, candlesSaved);
+      if (candlesSaved === 0 && lifeCredits.lives === 0) {
+        deathTarget = { x: 640, y: 505, radius: 34 };
+        deathCause = "NO CANDLE BOATS LEFT AT WAVE END";
+        deathTimer = 0.6; pendingGameOver = true;
+      }
       candleBoats = makeCandleFleet();
     }
     if (waveTick.spawn) {
@@ -172,7 +187,9 @@ function update(dt) {
       }
     }
     const shots = enemies.filter((enemy) => enemy.kind === "RAIN IMP").flatMap((enemy) => enemy.shots);
-    for (const spark of updateGraze(player, shots, grazeSparks, dt)) score += spark.value;
+    for (const spark of updateGraze(player, shots, grazeSparks, dt)) {
+      score += Math.round(spark.value * lifeCredits.multiplier);
+    }
     enemies = enemies.filter((enemy) => (enemy.alive || enemy.blast > 0) && enemy.y < 850);
     pops = updatePops(pops, dt);
   }
@@ -190,7 +207,8 @@ function prepareShot() {
   scriptInputFrame({ x: preset.pointer?.x ?? player.x + 280, y: preset.pointer?.y ?? 330, released: true });
   update(STEP);
   for (let i = 0; i < 36; i++) { scriptInputFrame(); update(STEP); }
-  score = preset.score; wave = preset.wave; lives = preset.lives; mode = preset.mode;
+  score = preset.score; wave = preset.wave; lifeCredits = makeLifeCredits();
+  lifeCredits.lives = preset.lives; mode = preset.mode;
   player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
   player.dashCooldown = shotName === "boss" ? 0.68 : 0;
   maxChain = shotName === "gameover" ? 9 : 0;
@@ -248,8 +266,12 @@ function render() {
   if (mode === "gameover") drawGameOver(ctx, {
     score, best, wave, chain: maxChain, candles: candlesSaved, cause: deathCause,
     scores: shotName === "gameover" ? undefined : hiScores,
+    canContinue: !shotName && lifeCredits.lives === 0 && lifeCredits.credits > 0,
   });
-  drawHudTop(ctx, { score, best, lives, wave, fever: fever.meter, feverActive: fever.timer > 0, chain: star.chain });
+  drawHudTop(ctx, {
+    score, best, lives: lifeCredits.lives, credits: lifeCredits.credits,
+    wave, fever: fever.meter, feverActive: fever.timer > 0, chain: star.chain,
+  });
   drawKeyHint(ctx, 7, muted);
 }
 

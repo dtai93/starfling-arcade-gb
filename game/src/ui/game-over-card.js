@@ -47,6 +47,6 @@ export function drawGameOver(ctx, stats = {}) {
   ctx.fillText("RANK", 240, 603); ctx.font = "bold 76px Trebuchet MS"; ctx.fillText("A", 240, 681);
   ctx.font = "bold 18px Trebuchet MS"; ctx.fillStyle = "#fff0bf";
   ctx.fillText("10-STAR CHAIN", 465, 604); ctx.fillText("NO-HIT WAVE", 680, 604); ctx.fillText("SAVE ALL CANDLES", 925, 604);
-  ctx.fillStyle = "#ffda78"; ctx.font = "bold 29px Trebuchet MS";
-  ctx.fillText("PRESS R — RESTART INSTANTLY", 720, 678);
+  ctx.fillStyle = "#ffda78"; ctx.font = "bold 26px Trebuchet MS";
+  ctx.fillText(stats.canContinue ? "ENTER: CONTINUE · R: RESTART" : "PRESS R — RESTART INSTANTLY", 720, 678);
 }

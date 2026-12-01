@@ -4,11 +4,11 @@ function plate(ctx, x, y, w, h) {
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 13); ctx.fill(); ctx.stroke();
 }
 
-export function drawHudTop(ctx, { score, best, lives, wave, fever = 0, feverActive = false, chain = 0 }) {
+export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever = 0, feverActive = false, chain = 0 }) {
   plate(ctx, 22, 16, 240, 91);
   ctx.textAlign = "left"; ctx.fillStyle = "#fff1c8";
   ctx.font = "bold 20px Trebuchet MS"; ctx.fillText("STARFLING", 38, 42);
-  ctx.font = "bold 25px Trebuchet MS"; ctx.fillText(`LIVES ${lives} · CREDITS 2`, 38, 80);
+  ctx.font = "bold 25px Trebuchet MS"; ctx.fillText(`LIVES ${lives} · CREDITS ${credits}`, 38, 80);
 
   plate(ctx, 427, 13, 426, 91);
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe6a3";
