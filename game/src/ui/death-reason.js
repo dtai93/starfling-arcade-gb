@@ -10,8 +10,9 @@ export function drawDeathReason(ctx, target, reason) {
   ctx.font = "bold 20px Trebuchet MS"; ctx.textAlign = "center";
   const width = Math.min(780, ctx.measureText(text).width + 44);
   const x = Math.max(width / 2 + 20, Math.min(1260 - width / 2, target.x));
+  const plateY = Math.max(122, Math.min(680, target.y + target.radius + 42));
   ctx.fillStyle = "#251b3d"; ctx.strokeStyle = "#ff6258"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(x - width / 2, target.y + target.radius + 42, width, 48, 12); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#fff1c8"; ctx.fillText(text, x, target.y + target.radius + 73);
+  ctx.beginPath(); ctx.roundRect(x - width / 2, plateY, width, 48, 12); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff1c8"; ctx.fillText(text, x, plateY + 31);
   ctx.restore();
 }
