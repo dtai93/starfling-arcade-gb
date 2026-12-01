@@ -1,14 +1,20 @@
 // Draw the score, records, lives, credits, and wave state in outlined HUD plates.
 function plate(ctx, x, y, w, h) {
-  ctx.fillStyle = "#201a39"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
+  const fill = ctx.createLinearGradient(x, y, x, y + h);
+  fill.addColorStop(0, "#302448"); fill.addColorStop(1, "#1c1938");
+  ctx.fillStyle = fill; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 13); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,230,163,.22)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.roundRect(x + 5, y + 5, w - 10, h - 10, 9); ctx.stroke();
 }
 
 export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever = 0, feverActive = false, feverSeconds = 0, chain = 0 }) {
-  plate(ctx, 22, 16, 240, 91);
+  plate(ctx, 22, 14, 240, 103);
   ctx.textAlign = "left"; ctx.fillStyle = "#fff1c8";
-  ctx.font = "bold 20px Trebuchet MS"; ctx.fillText("STARFLING", 38, 42);
-  ctx.font = "bold 25px Trebuchet MS"; ctx.fillText(`LIVES ${lives} · CREDITS ${credits}`, 38, 80);
+  ctx.font = "bold 20px Trebuchet MS"; ctx.fillText("STARFLING", 38, 40);
+  ctx.font = "bold 17px Trebuchet MS"; ctx.fillText(`LIVES ${lives}`, 38, 72);
+  for (let i = 0; i < Math.min(lives, 3); i++) drawRaftIcon(ctx, 119 + i * 31, 57);
+  ctx.font = "bold 17px Trebuchet MS"; ctx.fillText(`CREDITS ${credits}`, 38, 101);
 
   plate(ctx, 427, 13, 426, 91);
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe6a3";
@@ -16,12 +22,25 @@ export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever =
   ctx.font = "bold 19px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
   ctx.fillText(`SCORE  ·  HI ${Math.floor(best).toLocaleString("en-US")}`, 640, 91);
 
-  plate(ctx, 1014, 16, 244, 91);
+  plate(ctx, 1014, 14, 244, 103);
   ctx.textAlign = "left"; ctx.font = "bold 27px Trebuchet MS"; ctx.fillStyle = "#fff1c8";
-  ctx.fillText(`WAVE ${wave}`, 1031, 49);
-  ctx.font = "bold 16px Trebuchet MS";
-  ctx.fillText(feverActive ? `FEVER x2 · ${Math.ceil(feverSeconds)}s` : "FESTIVAL FEVER", 1031, 74);
-  ctx.fillStyle = "#3e3455"; ctx.fillRect(1031, 83, 204, 13);
-  ctx.fillStyle = fever >= 1 ? "#ffcc52" : "#df9c50"; ctx.fillRect(1031, 83, 204 * Math.min(1, fever), 13);
-  if (chain > 0) { ctx.textAlign = "right"; ctx.fillStyle = "#ffe6a3"; ctx.fillText(`CHAIN x${chain}`, 1235, 75); }
+  ctx.fillText(`WAVE ${wave}`, 1031, 47);
+  ctx.font = "bold 15px Trebuchet MS";
+  ctx.fillText(feverActive ? `FEVER x2 · ${Math.ceil(feverSeconds)}s` : `FEVER ${Math.round(fever * 100)}%`, 1031, 73);
+  if (chain > 0) {
+    ctx.textAlign = "right"; ctx.fillStyle = "#ffe6a3"; ctx.fillText(`CHAIN x${chain}`, 1238, 73);
+  }
+  ctx.fillStyle = "#3e3455"; ctx.beginPath(); ctx.roundRect(1031, 84, 204, 14, 7); ctx.fill();
+  const meter = ctx.createLinearGradient(1031, 84, 1235, 98);
+  meter.addColorStop(0, "#df9c50"); meter.addColorStop(1, fever >= 1 ? "#ffe071" : "#efbd58");
+  ctx.fillStyle = meter;
+  if (fever > 0) { ctx.beginPath(); ctx.roundRect(1031, 84, 204 * Math.min(1, fever), 14, 7); ctx.fill(); }
+}
+
+function drawRaftIcon(ctx, x, y) {
+  ctx.fillStyle = "#d59b55"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y + 7); ctx.lineTo(x + 23, y + 7);
+  ctx.lineTo(x + 19, y + 13); ctx.lineTo(x + 4, y + 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#f4d276"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x + 5, y + 5); ctx.lineTo(x + 18, y + 5); ctx.stroke();
 }

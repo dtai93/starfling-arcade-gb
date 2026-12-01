@@ -80,16 +80,16 @@ export function drawBossStatus(ctx, boss) {
   ctx.font = "bold 21px Trebuchet MS";
   ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 6;
   const title = `ECLIPSE TOAD · MOON ${Math.round(boss.moon * 100)}%`;
-  ctx.strokeText(title, 975, 137); ctx.fillText(title, 975, 137);
+  ctx.textAlign = "center"; ctx.strokeText(title, 650, 140); ctx.fillText(title, 650, 140);
   drawBossBar(ctx, "MOON", 153, boss.moon, "#f5d276");
   drawBossBar(ctx, "BOSS HP", 184, boss.hp / boss.maxHp, "#f27467");
 }
 
 function drawBossBar(ctx, title, y, value, color) {
   ctx.textAlign = "right"; ctx.font = "bold 16px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
-  ctx.fillText(title, 794, y + 18);
+  ctx.fillText(title, 76, y + 18);
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(805, y, 350, 22, 8); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(86, y, 350, 22, 8); ctx.fill(); ctx.stroke();
   ctx.fillStyle = color; ctx.beginPath();
-  ctx.roundRect(809, y + 4, 342 * Math.max(0, Math.min(1, value)), 14, 5); ctx.fill();
+  ctx.roundRect(90, y + 4, 342 * Math.max(0, Math.min(1, value)), 14, 5); ctx.fill();
 }
