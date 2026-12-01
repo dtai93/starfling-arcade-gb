@@ -28,7 +28,8 @@ export function drawHawk(ctx, enemy) {
   ctx.restore();
   if (enemy.state === "warn") drawTelegraph(ctx, enemy.x, enemy.y + 38, enemy.side);
   if (enemy.state === "warn" || enemy.state === "dive") {
-    ctx.font = "bold 15px Trebuchet MS"; ctx.textAlign = "center"; ctx.fillStyle = "#fff2ce";
-    ctx.fillText(enemy.kind, enemy.x, enemy.y - 31);
+    ctx.font = "bold 18px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 31);
+    ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 31);
   }
 }

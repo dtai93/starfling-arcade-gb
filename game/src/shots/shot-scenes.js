@@ -7,7 +7,7 @@ export function shotPreset(name) {
   if (name === "aim") {
     scene.score = 48200; scene.wave = 3; scene.x = 455; scene.callout = "HOLD · AIM · RELEASE";
     scene.pointer = { x: 915, y: 440, held: true };
-    scene.enemies = [makeHawk(590, 265), makeHawk(770, 245), makeSoot(280, 225), makeSoot(410, 205), makeSoot(940, 230)];
+    scene.enemies = [makeHawk(590, 265), makeHawk(770, 245), makeSoot(280, 245), makeSoot(410, 240), makeSoot(940, 245)];
     for (const e of scene.enemies) if (e.kind === "KITE HAWK") e.state = "warn";
   } else if (name === "boss") {
     scene.score = 163720; scene.wave = 10; scene.x = 438; scene.callout = "WEAK SPOT x3";
@@ -19,7 +19,7 @@ export function shotPreset(name) {
     const culprit = makeHawk(650, 505); culprit.state = "warn"; scene.enemies = [culprit];
   } else {
     scene.enemies = [
-      makeHawk(730, 190, 1), makeHawk(820, 145, -1), makeHawk(910, 190, -1),
+      makeHawk(730, 220, 1), makeHawk(820, 185, -1), makeHawk(910, 220, -1),
       makeSoot(285, 208, 0), makeSoot(365, 165, 1.4), makeSoot(1030, 245, 2.2),
     ];
     for (const e of scene.enemies) if (e.kind === "KITE HAWK") e.state = "warn";
