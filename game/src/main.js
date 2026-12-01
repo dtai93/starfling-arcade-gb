@@ -26,7 +26,10 @@ import { drawKeyHint } from "./ui/key-hint-bar.js";
 import { drawGameOver } from "./ui/game-over-card.js";
 import { drawShotDecor, shotPreset } from "./shots/shot-scenes.js";
 import { drawDeathReason } from "./ui/death-reason.js";
-import { playTone, toggleMute } from "./audio/synth.js";
+import {
+  playDash, playFanfare, playFever, playFling, playGameOver, playGraze, playHit,
+  playPop, playReturn, playToadBlast, startFestivalLoop, toggleMute,
+} from "./audio/synth.js";
 import { chargeFever, makeFever, updateFever } from "./play/festival-fever.js";
 import { drawWaveCard } from "./ui/wave-card.js";
 import { drawAttract } from "./ui/title-attract.js";
@@ -101,12 +104,12 @@ function rewardPop(target) {
   } else impactScreen(screenFx, 2, .08);
   if (chargeFever(fever, star.chain)) {
     feverActivations++;
-    playTone(880, 0.3); triggerCallout(callouts, "FEVER!");
+    playFever(); triggerCallout(callouts, "FEVER!");
   }
   const pop = scorePop(star.chain, target.x, target.y, star.long);
   pop.points = Math.round(pop.points * currentScoreMultiplier());
   score += pop.points; pops.push(pop);
-  playTone(480 + star.chain * 72, 0.08);
+  playPop(star.chain);
 }
 
 function currentScoreMultiplier() {
@@ -123,7 +126,7 @@ function playerDamaged(target, cause) {
   deathTarget = { x: target.x, y: target.y, radius: target.radius || 12 };
   deathCause = cause;
   pendingGameOver = lifeCredits.lives === 0;
-  playTone(135, 0.34, "sawtooth");
+  playHit();
 }
 
 function update(dt) {
@@ -134,6 +137,7 @@ function update(dt) {
     if (deathTimer === 0 && pendingGameOver) {
       transitionGame(gameState, "gameover");
       hiScores = saveRun(score, wave, maxChain);
+      playGameOver();
     }
     endInputFrame(); return;
   }
@@ -158,6 +162,7 @@ function update(dt) {
   const pointer = pointerState();
   const dailySeedClick = pointer.released && pointer.x >= 1023 && pointer.x <= 1211 && pointer.y >= 622 && pointer.y <= 655;
   if (gameState.mode === "title" && (tapped("enter") || tapped(" ") || dailySeedClick)) {
+    startFestivalLoop();
     transitionGame(gameState, "play"); waveCardTimer = 2.2;
   }
   if (tapped("p") && gameState.mode === "play") transitionGame(gameState, "pause");
@@ -165,22 +170,24 @@ function update(dt) {
   if (gameState.mode === "play") {
     waveCardTimer = Math.max(0, waveCardTimer - dt);
     const direction = Number(held("d") || held("arrowright")) - Number(held("a") || held("arrowleft"));
-    if (tapped(" ") && player.dashCooldown === 0) playTone(180, 0.16, "sawtooth");
+    if (tapped(" ") && player.dashCooldown === 0) playDash();
     const pointer = pointerState();
-    if (pointer.released && star.mode === "ready" && star.charge > 0) playTone(340, 0.18, "sawtooth");
+    if (pointer.released && star.mode === "ready" && star.charge > 0) playFling();
     if (pointer.released && star.mode === "ready" && star.charge >= 0.6) longFlings++;
     updatePlayer(player, { direction, dash: tapped(" ") }, dt);
     const starWasAway = star.mode !== "ready";
     updateStar(star, player, pointer, dt);
+    if (starWasAway && star.mode === "ready" && star.caught) playReturn();
     if (starWasAway && star.mode === "ready" && star.caught && star.lateCatch) {
       score += Math.round(500 * star.caughtChain * currentScoreMultiplier());
       triggerCallout(callouts, "LATE CATCH!");
     }
     const waveTick = updateWaveDirector(waveDirector, dt);
     wave = waveTick.wave;
-    if (waveTick.waveStarted) waveCardTimer = 2.2;
+    if (waveTick.waveStarted) { waveCardTimer = 2.2; playFanfare(); }
     if (waveTick.waveStarted && wave % 5 === 0) eclipseBoss = makeEclipseToadBoss();
     if (waveTick.waveCleared) {
+      playFanfare();
       score += Math.round(2000 * currentScoreMultiplier());
       waveScores.push(score);
       candlesSaved = candleBoats.filter((boat) => boat.alive).length;
@@ -232,6 +239,7 @@ function update(dt) {
       for (const hit of starHits(star, [enemy])) {
         rewardPop(hit);
         if (hit.kind === "FIRECRACKER TOAD") {
+          playToadBlast();
           for (const chained of triggerToadBlast(hit, enemies)) rewardPop(chained);
           if (toadBlastHitsPlayer(player, hit)) playerDamaged(hit, "HIT BY FIRECRACKER TOAD BLAST");
         }
@@ -255,6 +263,7 @@ function update(dt) {
     grazeCount += newGrazes.length;
     for (const spark of newGrazes) {
       score += Math.round(spark.value * currentScoreMultiplier());
+      playGraze();
     }
     enemies = enemies.filter((enemy) => (enemy.alive || enemy.blast > 0) && enemy.y < 850);
     pops = updatePops(pops, dt);

@@ -27,3 +27,12 @@ Phase 1 foundation
 - Added actual wave-score sparkline data, score-based rank, local hi-score table, and a clearer title attract guide.
 - Refreshed all four 1280x800 game captures and visually checked their HUD, action, score cards, and text placement.
 - Verified the boss state transitions, browser renders, module syntax, and packaged game/dossier output.
+
+## Phase 4 - Look, juice, audio
+- Repainted the Thu Bon river with layered Hoi An shop-houses, paper decorations, moon bloom, water reflections, and candle ripples.
+- Reworked Na's hair, face, tunic, sash, and bamboo raft; added bright silhouette accents to each enemy.
+- Added seeded paper bursts, impact shake, four-frame chain hit-stop, white flash, and low-life edge tint.
+- Restyled the top HUD and keycaps, added raft life icons, and moved boss bars clear of its face.
+- Added synthesized fling, catch, chain, Fever, dash, hit, graze, blast, wave, and game-over sounds plus a mute-aware festival drum loop.
+- Refreshed and inspected all four 1280x800 JPEG scenes; every capture remained below 256 KiB with no browser console errors.
+- Pushed each art, sprite, effects, and HUD milestone; audio milestone is the final Phase 4 change.
