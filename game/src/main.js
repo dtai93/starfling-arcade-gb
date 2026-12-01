@@ -31,6 +31,7 @@ import { chargeFever, makeFever, updateFever } from "./play/festival-fever.js";
 import { drawWaveCard } from "./ui/wave-card.js";
 import { drawAttract } from "./ui/title-attract.js";
 import { loadScores, saveRun } from "./core/storage.js";
+import { drawCallouts, makeCallouts, triggerCallout, updateCallouts } from "./render/callouts.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -54,6 +55,7 @@ let waveCardTimer = 0;
 let waveDirector = makeWaveDirector();
 let hiScores = loadScores();
 let eclipseBoss = null;
+let callouts = makeCallouts();
 
 function plate(text, x, y, size = 25) {
   ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
@@ -72,12 +74,16 @@ function restart() {
   waveCardTimer = 2.2;
   waveDirector = makeWaveDirector();
   eclipseBoss = null;
+  callouts = makeCallouts();
 }
 
 function rewardPop(target) {
   star.chain++;
   maxChain = Math.max(maxChain, star.chain);
-  if (chargeFever(fever, star.chain)) playTone(880, 0.3);
+  if (star.chain >= 4) triggerCallout(callouts, `${star.chain}-STAR CHAIN!`);
+  if (chargeFever(fever, star.chain)) {
+    playTone(880, 0.3); triggerCallout(callouts, "FEVER!");
+  }
   const pop = scorePop(star.chain, target.x, target.y, star.long);
   pop.points = Math.round(pop.points * currentScoreMultiplier());
   score += pop.points; pops.push(pop);
@@ -121,6 +127,7 @@ function update(dt) {
     endInputFrame(); return;
   }
   sceneTime += dt;
+  updateCallouts(callouts, dt);
   if (gameState.mode !== "title") elapsed += dt;
   updateFever(fever, dt);
   star.fever = fever.timer > 0;
@@ -138,7 +145,12 @@ function update(dt) {
     const pointer = pointerState();
     if (pointer.released && star.mode === "ready" && star.charge > 0) playTone(340, 0.18, "sawtooth");
     updatePlayer(player, { direction, dash: tapped(" ") }, dt);
+    const starWasAway = star.mode !== "ready";
     updateStar(star, player, pointer, dt);
+    if (starWasAway && star.mode === "ready" && star.caught && star.lateCatch) {
+      score += Math.round(500 * star.caughtChain * currentScoreMultiplier());
+      triggerCallout(callouts, "LATE CATCH!");
+    }
     const waveTick = updateWaveDirector(waveDirector, dt);
     wave = waveTick.wave;
     if (waveTick.waveStarted) waveCardTimer = 2.2;
@@ -172,6 +184,7 @@ function update(dt) {
       updateEclipseToad(eclipseBoss, player, dt);
       const weakSpot = bossWeakSpot(eclipseBoss);
       if (weakSpot && starHits(star, [weakSpot]).length && damageBoss(eclipseBoss)) {
+        triggerCallout(callouts, "WEAK SPOT x3");
         rewardPop({ x: weakSpot.x, y: weakSpot.y });
       }
       if (bossHitsPlayer(eclipseBoss, player)) {
@@ -285,6 +298,7 @@ function render() {
   drawStar(ctx, star);
   drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
   drawPops(ctx, pops);
+  drawCallouts(ctx, callouts);
   drawGrazeSparks(ctx, grazeSparks);
   if (!shotName) drawWaveCard(ctx, wave, waveCardTimer, {
     phase: waveDirector.phase, pattern: patternForWave(wave),

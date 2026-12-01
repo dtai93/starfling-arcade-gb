@@ -12,6 +12,7 @@ export function updateStar(star, player, pointer, dt) {
     }
     if (pointer.released && star.charge > 0) {
       star.mode = "out"; star.t = 0; star.chain = 0;
+      star.caught = false; star.lateCatch = false;
       star.long = star.charge >= 0.6; star.charge = 0;
     }
     return;
@@ -29,7 +30,9 @@ export function updateStar(star, player, pointer, dt) {
   const dx = player.x - star.x, dy = player.y - 60 - star.y;
   const distance = Math.hypot(dx, dy), step = (star.long ? 570 : 760) * dt;
   if (distance <= step + 45) {
-    star.mode = "ready"; star.t = 0; star.chain = 0; star.caught = true;
+    star.mode = "ready"; star.t = 0; star.caught = true;
+    star.caughtChain = star.chain; star.lateCatch = star.long && star.chain > 0;
+    star.chain = 0;
     return;
   }
   star.x += dx / distance * step;
