@@ -4,7 +4,7 @@ export function drawKeyHint(ctx, seed = 7, muted = false) {
   fill.addColorStop(0, "rgba(43,34,65,.98)"); fill.addColorStop(1, "rgba(25,21,48,.98)");
   ctx.fillStyle = fill; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(16, 742, 1248, 45, 12); ctx.fill(); ctx.stroke();
-  const items = [["A D", "MOVE"], ["MOUSE", "HOLD AIM"], ["UP", "RELEASE"], ["SPACE", "DASH"], ["P", "PAUSE"], ["M", muted ? "MUTED" : "MUTE"], ["R", "RESTART"]];
+  const items = [["A D", "MOVE"], ["MOUSE", "HOLD AIM"], ["LMB", "RELEASE FLING"], ["SPACE", "DASH"], ["P", "PAUSE"], ["M", muted ? "MUTED" : "MUTE"], ["R", "RESTART"]];
   let x = 31;
   for (const [key, label] of items) {
     ctx.font = "bold 20px Trebuchet MS"; const width = key.length * 12 + 16;

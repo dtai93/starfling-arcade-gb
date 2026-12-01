@@ -37,3 +37,10 @@ Phase 1 foundation
 - Refreshed and inspected all four 1280x800 JPEG scenes; every capture remained below 256 KiB with no browser console errors.
 - Pushed each art, sprite, effects, and HUD milestone; audio milestone is the final Phase 4 change.
 - Repositioned the cover star onto its dotted return arc, reviewed the final set, and verified packaged output with `node main.ts`.
+## Phase 5 - Final screenshots
+- Cover critique: the chain callout read strongly, but the mouse release hint was inaccurate; changed the keycap to LMB RELEASE FLING.
+- Aim critique: dotted arc, wave card, and red hawk telegraphs were readable at thumbnail scale; kept their composition.
+- Boss critique: Eclipse Toad, moon cover, both bars, Fever state, and weak-spot callout were visible; kept the composition.
+- Game-over critique: score report and death reason read clearly, but the culprit portrait clipped at the right edge; moved it inside the card.
+- Captured and inspected the full four-shot set across three passes; third-pass render sizes matched the previous pass.
+- Final screenshots are 1280x800 JPEGs under 256 KiB; the gshot runs reported no browser console errors.
