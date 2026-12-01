@@ -21,6 +21,7 @@ import { playTone, toggleMute } from "./audio/synth.js";
 import { chargeFever, makeFever, updateFever } from "./play/festival-fever.js";
 import { drawWaveCard } from "./ui/wave-card.js";
 import { drawAttract } from "./ui/title-attract.js";
+import { loadScores, saveRun } from "./core/storage.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -38,6 +39,7 @@ let muted = false;
 let maxChain = 0, candlesSaved = 5;
 let fever = makeFever();
 let waveCardTimer = 0;
+let hiScores = loadScores();
 
 function plate(text, x, y, size = 25) {
   ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
@@ -59,7 +61,10 @@ function update(dt) {
   if (tapped("m")) muted = toggleMute();
   if (deathTimer > 0) {
     deathTimer = Math.max(0, deathTimer - dt);
-    if (deathTimer === 0 && pendingGameOver) mode = "gameover";
+    if (deathTimer === 0 && pendingGameOver) {
+      mode = "gameover";
+      hiScores = saveRun(score, wave, maxChain);
+    }
     endInputFrame(); return;
   }
   if (mode === "gameover") { endInputFrame(); return; }
@@ -166,7 +171,7 @@ function render() {
   drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
   drawPops(ctx, pops);
   if (!shotName) drawWaveCard(ctx, wave, waveCardTimer);
-  if (mode === "title") drawAttract(ctx, sceneTime);
+  if (mode === "title") drawAttract(ctx, sceneTime, hiScores);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);
   if (mode === "title") {
@@ -178,8 +183,12 @@ function render() {
     plate("PRESS ENTER TO BEGIN", 640, 465, 26);
   }
   if (mode === "pause") plate("PAUSED · P TO RETURN", 640, 390, 40);
-  if (mode === "gameover") drawGameOver(ctx, { score, best: 210000, wave, chain: maxChain, candles: candlesSaved, cause: deathCause });
-  drawHudTop(ctx, { score, best: 210000, lives, wave, fever: fever.meter, feverActive: fever.timer > 0, chain: star.chain });
+  const best = shotName ? 210000 : Math.max(210000, hiScores[0]?.score ?? 0);
+  if (mode === "gameover") drawGameOver(ctx, {
+    score, best, wave, chain: maxChain, candles: candlesSaved, cause: deathCause,
+    scores: shotName === "gameover" ? undefined : hiScores,
+  });
+  drawHudTop(ctx, { score, best, lives, wave, fever: fever.meter, feverActive: fever.timer > 0, chain: star.chain });
   drawKeyHint(ctx, 7, muted);
 }
 

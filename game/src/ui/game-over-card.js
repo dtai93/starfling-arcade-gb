@@ -6,6 +6,10 @@ export function drawGameOver(ctx, stats = {}) {
   const chain = stats.chain ?? 9;
   const candles = stats.candles ?? 31;
   const cause = stats.cause || "HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS";
+  const scores = stats.scores || [
+    { initials: "NA_", score: 210000 }, { initials: "NA_", score: 186920 },
+    { initials: "TAM", score: 142500 }, { initials: "LYN", score: 118350 }, { initials: "MIN", score: 96200 },
+  ];
   ctx.fillStyle = "rgba(18,16,39,.79)"; ctx.fillRect(0, 0, 1280, 800);
   ctx.fillStyle = "rgba(37,28,59,.91)"; ctx.strokeStyle = "#f3ca70"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(132, 124, 1016, 592, 24); ctx.fill(); ctx.stroke();
@@ -34,10 +38,10 @@ export function drawGameOver(ctx, stats = {}) {
   values.forEach((v, i) => { const x = 200 + i * 39, y = 520 - v; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
   ctx.stroke();
   ctx.fillStyle = "#fff0bc"; ctx.font = "bold 17px Trebuchet MS"; ctx.fillText("HI-SCORE TABLE · LOCAL", 720, 412);
-  const rows = ["NA_  210,000", "NA_  186,920", "TAM  142,500", "LYN  118,350", "MIN   96,200"];
-  rows.forEach((row, i) => {
-    ctx.fillStyle = i === 1 ? "#ffda78" : "#fff0c8"; ctx.font = "bold 19px Trebuchet MS";
-    ctx.fillText(`${i + 1}.  ${row}`, 720, 445 + i * 27);
+  scores.slice(0, 5).forEach((row, i) => {
+    ctx.fillStyle = row.score === Number(score.replaceAll(",", "")) ? "#ffda78" : "#fff0c8";
+    ctx.font = "bold 19px Trebuchet MS";
+    ctx.fillText(`${i + 1}.  ${row.initials}  ${Math.floor(row.score).toLocaleString("en-US")}`, 720, 445 + i * 27);
   });
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe080"; ctx.font = "bold 22px Trebuchet MS";
   ctx.fillText("RANK", 240, 603); ctx.font = "bold 76px Trebuchet MS"; ctx.fillText("A", 240, 681);

@@ -24,7 +24,7 @@ Strike as many enemies as possible with one outbound-and-return throw. Each hit 
 - A warm illustrated river scene, floating candle boats, and outlined festival HUD
 - Returning-star aiming arc, Soot Puffs, diving Kite Hawks, score pops, Festival Fever, and four deterministic showcase scenes
 - Synthesized local fling, dash, hit, and chain tones with an **M** mute toggle
-- A brief hit-stop with a culprit marker and final-score report with sparkline, rank, initials table, and medals
+- A brief hit-stop with a culprit marker and final-score report with sparkline, rank, localStorage initials table, and medals
 
 ## Run it
 
