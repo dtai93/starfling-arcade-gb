@@ -19,6 +19,7 @@ import { drawGrazeSparks, updateGraze } from "./play/graze.js";
 import { makeWaveDirector, updateWaveDirector } from "./play/wave-director.js";
 import { patternForWave } from "./play/wave-patterns.js";
 import { continueWithCredit, loseCandleLife, loseLife, makeLifeCredits } from "./play/lives-credits.js";
+import { makeGameState, transitionGame } from "./play/game-state.js";
 import { drawHudTop } from "./ui/hud-top.js";
 import { drawKeyHint } from "./ui/key-hint-bar.js";
 import { drawGameOver } from "./ui/game-over-card.js";
@@ -39,7 +40,8 @@ window.__shotReady = false;
 let player = makePlayer();
 let star = makeStar();
 let enemies = [], pops = [];
-let mode = "title", elapsed = 0, sceneTime = 0, score = 0, wave = 1;
+const gameState = makeGameState();
+let elapsed = 0, sceneTime = 0, score = 0, wave = 1;
 let lifeCredits = makeLifeCredits();
 let accumulator = 0, previous = 0;
 let deathTimer = 0, deathTarget = null, deathCause = "", pendingGameOver = false;
@@ -59,7 +61,7 @@ function plate(text, x, y, size = 25) {
 
 function restart() {
   player = makePlayer(); star = makeStar(); enemies = []; pops = [];
-  mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1;
+  transitionGame(gameState, "play"); elapsed = 0; sceneTime = 0; score = 0; wave = 1;
   lifeCredits = makeLifeCredits();
   deathTimer = 0; deathTarget = null; deathCause = ""; pendingGameOver = false;
   maxChain = 0; candlesSaved = 5;
@@ -96,32 +98,34 @@ function update(dt) {
   if (deathTimer > 0) {
     deathTimer = Math.max(0, deathTimer - dt);
     if (deathTimer === 0 && pendingGameOver) {
-      mode = "gameover";
+      transitionGame(gameState, "gameover");
       hiScores = saveRun(score, wave, maxChain);
     }
     endInputFrame(); return;
   }
-  if (mode === "gameover") {
+  if (gameState.mode === "gameover") {
     if (tapped("enter") && continueWithCredit(lifeCredits)) {
-      mode = "play"; pendingGameOver = false; deathCause = ""; deathTarget = null;
+      transitionGame(gameState, "play"); pendingGameOver = false; deathCause = ""; deathTarget = null;
       enemies = []; star = makeStar(); player.invulnerable = 1.1; waveCardTimer = 1.8;
     }
     endInputFrame(); return;
   }
-  if (mode === "pause") {
-    if (tapped("p")) mode = "play";
+  if (gameState.mode === "pause") {
+    if (tapped("p")) transitionGame(gameState, "play");
     endInputFrame(); return;
   }
   sceneTime += dt;
-  if (mode !== "title") elapsed += dt;
+  if (gameState.mode !== "title") elapsed += dt;
   updateFever(fever, dt);
   star.fever = fever.timer > 0;
   const pointer = pointerState();
   const dailySeedClick = pointer.released && pointer.x >= 1023 && pointer.x <= 1211 && pointer.y >= 622 && pointer.y <= 655;
-  if (mode === "title" && (tapped("enter") || tapped(" ") || dailySeedClick)) { mode = "play"; waveCardTimer = 2.2; }
-  if (tapped("p") && mode === "play") mode = "pause";
-  else if (tapped("p") && mode === "pause") mode = "play";
-  if (mode === "play") {
+  if (gameState.mode === "title" && (tapped("enter") || tapped(" ") || dailySeedClick)) {
+    transitionGame(gameState, "play"); waveCardTimer = 2.2;
+  }
+  if (tapped("p") && gameState.mode === "play") transitionGame(gameState, "pause");
+  else if (tapped("p") && gameState.mode === "pause") transitionGame(gameState, "play");
+  if (gameState.mode === "play") {
     waveCardTimer = Math.max(0, waveCardTimer - dt);
     const direction = Number(held("d") || held("arrowright")) - Number(held("a") || held("arrowleft"));
     if (tapped(" ") && player.dashCooldown === 0) playTone(180, 0.16, "sawtooth");
@@ -199,7 +203,7 @@ function update(dt) {
 function prepareShot() {
   if (!shotName) return;
   const preset = shotPreset(shotName);
-  mode = "play"; player.x = preset.x;
+  transitionGame(gameState, "play"); player.x = preset.x;
   for (let i = 0; i < 48; i++) {
     scriptInputFrame({ x: preset.pointer?.x ?? player.x + 280, y: preset.pointer?.y ?? 330, held: true });
     update(STEP);
@@ -208,7 +212,7 @@ function prepareShot() {
   update(STEP);
   for (let i = 0; i < 36; i++) { scriptInputFrame(); update(STEP); }
   score = preset.score; wave = preset.wave; lifeCredits = makeLifeCredits();
-  lifeCredits.lives = preset.lives; mode = preset.mode;
+  lifeCredits.lives = preset.lives; transitionGame(gameState, preset.mode);
   player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
   player.dashCooldown = shotName === "boss" ? 0.68 : 0;
   maxChain = shotName === "gameover" ? 9 : 0;
@@ -250,10 +254,10 @@ function render() {
     phase: waveDirector.phase, pattern: patternForWave(wave),
     candles: candleBoats.filter((boat) => boat.alive).length,
   });
-  if (mode === "title") drawAttract(ctx, sceneTime, hiScores);
+  if (gameState.mode === "title") drawAttract(ctx, sceneTime, hiScores);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);
-  if (mode === "title") {
+  if (gameState.mode === "title") {
     ctx.fillStyle = "rgba(18,18,43,.62)"; ctx.fillRect(285, 115, 710, 300);
     plate("STARFLING", 640, 185, 68); plate("MID-AUTUMN NIGHT · THU BON RIVER", 640, 232, 24);
     plate("HOW TO FLING", 640, 290, 28);
@@ -261,9 +265,9 @@ function render() {
     plate("THE STAR RETURNS · CATCH IT TO THROW AGAIN", 640, 363, 21);
     plate("PRESS ENTER TO BEGIN", 640, 465, 26);
   }
-  if (mode === "pause") plate("PAUSED · P TO RETURN", 640, 390, 40);
+  if (gameState.mode === "pause") plate("PAUSED · P TO RETURN", 640, 390, 40);
   const best = shotName ? 210000 : Math.max(210000, hiScores[0]?.score ?? 0);
-  if (mode === "gameover") drawGameOver(ctx, {
+  if (gameState.mode === "gameover") drawGameOver(ctx, {
     score, best, wave, chain: maxChain, candles: candlesSaved, cause: deathCause,
     scores: shotName === "gameover" ? undefined : hiScores,
     canContinue: !shotName && lifeCredits.lives === 0 && lifeCredits.credits > 0,
