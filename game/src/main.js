@@ -79,10 +79,13 @@ function rewardPop(target) {
   maxChain = Math.max(maxChain, star.chain);
   if (chargeFever(fever, star.chain)) playTone(880, 0.3);
   const pop = scorePop(star.chain, target.x, target.y, star.long);
-  if (fever.timer > 0) pop.points *= 2;
-  pop.points = Math.round(pop.points * lifeCredits.multiplier);
+  pop.points = Math.round(pop.points * currentScoreMultiplier());
   score += pop.points; pops.push(pop);
   playTone(480 + star.chain * 72, 0.08);
+}
+
+function currentScoreMultiplier() {
+  return lifeCredits.multiplier * (fever.timer > 0 ? 2 : 1);
 }
 
 function playerDamaged(target, cause) {
@@ -141,7 +144,7 @@ function update(dt) {
     if (waveTick.waveStarted) waveCardTimer = 2.2;
     if (waveTick.waveStarted && wave % 5 === 0) eclipseBoss = makeEclipseToadBoss();
     if (waveTick.waveCleared) {
-      score += Math.round(2000 * lifeCredits.multiplier);
+      score += Math.round(2000 * currentScoreMultiplier());
       candlesSaved = candleBoats.filter((boat) => boat.alive).length;
       waveCardTimer = 2;
       loseCandleLife(lifeCredits, candlesSaved);
@@ -207,7 +210,7 @@ function update(dt) {
     }
     const shots = enemies.filter((enemy) => enemy.kind === "RAIN IMP").flatMap((enemy) => enemy.shots);
     for (const spark of updateGraze(player, shots, grazeSparks, dt)) {
-      score += Math.round(spark.value * lifeCredits.multiplier);
+      score += Math.round(spark.value * currentScoreMultiplier());
     }
     enemies = enemies.filter((enemy) => (enemy.alive || enemy.blast > 0) && enemy.y < 850);
     pops = updatePops(pops, dt);
@@ -307,7 +310,8 @@ function render() {
   });
   drawHudTop(ctx, {
     score, best, lives: lifeCredits.lives, credits: lifeCredits.credits,
-    wave, fever: fever.meter, feverActive: fever.timer > 0, chain: star.chain,
+    wave, fever: fever.meter, feverActive: fever.timer > 0,
+    feverSeconds: fever.timer, chain: star.chain,
   });
   drawKeyHint(ctx, 7, muted);
 }
