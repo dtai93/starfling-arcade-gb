@@ -12,6 +12,10 @@ import { playerHit, starHits } from "./play/collisions.js";
 import { drawPops, scorePop, updatePops } from "./play/chain-scoring.js";
 import { makeSoot, drawSoot, updateSoot } from "./enemies/soot-puff.js";
 import { makeHawk, drawHawk, updateHawk } from "./enemies/kite-hawk.js";
+import { makeCandleFleet, makeCandleThief, drawCandleBoats, drawCandleThief, updateCandleThief } from "./enemies/candle-thief.js";
+import { makeFirecrackerToad, drawFirecrackerToad, triggerToadBlast, toadBlastHitsPlayer, updateFirecrackerToad } from "./enemies/firecracker-toad.js";
+import { makeRainImp, drawRainImp, drawRainShots, updateRainImp } from "./enemies/rain-imp.js";
+import { drawGrazeSparks, updateGraze } from "./play/graze.js";
 import { drawHudTop } from "./ui/hud-top.js";
 import { drawKeyHint } from "./ui/key-hint-bar.js";
 import { drawGameOver } from "./ui/game-over-card.js";
@@ -37,6 +41,7 @@ let accumulator = 0, previous = 0;
 let deathTimer = 0, deathTarget = null, deathCause = "", pendingGameOver = false;
 let muted = false;
 let maxChain = 0, candlesSaved = 5;
+let candleBoats = makeCandleFleet(), grazeSparks = [];
 let fever = makeFever();
 let waveCardTimer = 0;
 let hiScores = loadScores();
@@ -52,8 +57,29 @@ function restart() {
   nextSpawn = 1.2; spawnCount = 0; mode = "play"; elapsed = 0; sceneTime = 0; score = 0; wave = 1; lives = 3;
   deathTimer = 0; deathTarget = null; deathCause = ""; pendingGameOver = false;
   maxChain = 0; candlesSaved = 5;
+  candleBoats = makeCandleFleet(); grazeSparks = [];
   fever = makeFever();
   waveCardTimer = 2.2;
+}
+
+function rewardPop(target) {
+  star.chain++;
+  maxChain = Math.max(maxChain, star.chain);
+  if (chargeFever(fever, star.chain)) playTone(880, 0.3);
+  const pop = scorePop(star.chain, target.x, target.y, star.long);
+  if (fever.timer > 0) pop.points *= 2;
+  score += pop.points; pops.push(pop);
+  playTone(480 + star.chain * 72, 0.08);
+}
+
+function playerDamaged(target, cause) {
+  if (player.invulnerable > 0 || deathTimer > 0) return;
+  lives = Math.max(0, lives - 1);
+  deathTimer = 0.6; player.invulnerable = 0.9;
+  deathTarget = { x: target.x, y: target.y, radius: target.radius || 12 };
+  deathCause = cause;
+  pendingGameOver = lives === 0;
+  playTone(135, 0.34, "sawtooth");
 }
 
 function update(dt) {
@@ -93,34 +119,46 @@ function update(dt) {
     if (nextWave > wave) { wave = nextWave; waveCardTimer = 2.2; }
     if (elapsed >= nextSpawn) {
       const x = 130 + random() * 1020;
-      enemies.push(spawnCount++ % 3 === 2 ? makeHawk(x, 100, x < player.x ? 1 : -1) : makeSoot(x, 105, random() * 6));
+      const kind = spawnCount++ % 6;
+      if (kind === 0) enemies.push(makeSoot(x, 105, random() * 6));
+      else if (kind === 1 || kind === 5) enemies.push(makeHawk(x, 100, x < player.x ? 1 : -1));
+      else if (kind === 2) enemies.push(makeFirecrackerToad(x, 430, random() * 6));
+      else if (kind === 3) enemies.push(makeCandleThief(x, 110, candleBoats));
+      else enemies.push(makeRainImp(x, 120));
       nextSpawn += Math.max(0.9, 2.7 - wave * 0.1);
     }
     for (const enemy of enemies) {
       if (enemy.kind === "SOOT PUFF") updateSoot(enemy, dt, elapsed);
-      else updateHawk(enemy, player, dt);
+      else if (enemy.kind === "KITE HAWK") updateHawk(enemy, player, dt);
+      else if (enemy.kind === "FIRECRACKER TOAD") updateFirecrackerToad(enemy, dt, elapsed);
+      else if (enemy.kind === "CANDLE THIEF") {
+        updateCandleThief(enemy, candleBoats, dt);
+        candlesSaved = candleBoats.filter((boat) => boat.alive).length;
+      } else if (enemy.kind === "RAIN IMP") updateRainImp(enemy, player, dt);
       for (const hit of starHits(star, [enemy])) {
-        star.chain++;
-        maxChain = Math.max(maxChain, star.chain);
-        if (chargeFever(fever, star.chain)) playTone(880, 0.3);
-        const pop = scorePop(star.chain, hit.x, hit.y, star.long);
-        if (fever.timer > 0) pop.points *= 2;
-        score += pop.points; pops.push(pop);
-        playTone(480 + star.chain * 72, 0.08);
+        rewardPop(hit);
+        if (hit.kind === "FIRECRACKER TOAD") {
+          for (const chained of triggerToadBlast(hit, enemies)) rewardPop(chained);
+          if (toadBlastHitsPlayer(player, hit)) playerDamaged(hit, "HIT BY FIRECRACKER TOAD BLAST");
+        }
       }
       if (enemy.alive && playerHit(player, enemy)) {
-        enemy.alive = false; lives = Math.max(0, lives - 1);
-        deathTimer = 0.6; player.invulnerable = 0.9;
-        deathTarget = { x: enemy.x, y: enemy.y, radius: enemy.radius };
-        deathCause = enemy.kind === "KITE HAWK"
+        enemy.alive = false;
+        playerDamaged(enemy, enemy.kind === "KITE HAWK"
           ? "HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS"
-          : `HIT BY ${enemy.kind}`;
-        pendingGameOver = lives === 0;
-        playTone(135, 0.34, "sawtooth");
-        break;
+          : `HIT BY ${enemy.kind}`);
+      }
+      if (enemy.kind === "RAIN IMP") {
+        for (const shot of enemy.shots) {
+          if (playerHit(player, shot)) {
+            shot.alive = false; playerDamaged(shot, "HIT BY RAIN IMP FAN — WATCH THE RED CHEVRONS");
+          }
+        }
       }
     }
-    enemies = enemies.filter((enemy) => enemy.alive && enemy.y < 850);
+    const shots = enemies.filter((enemy) => enemy.kind === "RAIN IMP").flatMap((enemy) => enemy.shots);
+    for (const spark of updateGraze(player, shots, grazeSparks, dt)) score += spark.value;
+    enemies = enemies.filter((enemy) => (enemy.alive || enemy.blast > 0) && enemy.y < 850);
     pops = updatePops(pops, dt);
   }
   endInputFrame();
@@ -162,14 +200,19 @@ prepareShot();
 
 function render() {
   drawRiver(ctx, sceneTime);
+  drawCandleBoats(ctx, candleBoats, sceneTime);
   drawAimArc(ctx, player, pointerState());
   for (const enemy of enemies) {
     if (enemy.kind === "SOOT PUFF") drawSoot(ctx, enemy);
-    else drawHawk(ctx, enemy);
+    else if (enemy.kind === "KITE HAWK") drawHawk(ctx, enemy);
+    else if (enemy.kind === "CANDLE THIEF") drawCandleThief(ctx, enemy);
+    else if (enemy.kind === "FIRECRACKER TOAD") drawFirecrackerToad(ctx, enemy);
+    else if (enemy.kind === "RAIN IMP") { drawRainImp(ctx, enemy); drawRainShots(ctx, enemy); }
   }
   drawStar(ctx, star);
   drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
   drawPops(ctx, pops);
+  drawGrazeSparks(ctx, grazeSparks);
   if (!shotName) drawWaveCard(ctx, wave, waveCardTimer);
   if (mode === "title") drawAttract(ctx, sceneTime, hiScores);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
