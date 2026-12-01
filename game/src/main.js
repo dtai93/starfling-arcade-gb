@@ -326,8 +326,8 @@ function prepareShot() {
   if (shotName === "boss") fever.timer = 8;
   star = makeStar();
   if (shotName === "cover" || shotName === "boss") {
-    star.mode = "return"; star.x = shotName === "cover" ? 745 : 620;
-    star.y = shotName === "cover" ? 430 : 580;
+    star.mode = "return"; star.x = shotName === "cover" ? 680 : 620;
+    star.y = shotName === "cover" ? 605 : 580;
     star.chain = shotName === "cover" ? 5 : 3; star.long = true;
     star.fever = shotName === "boss";
   }

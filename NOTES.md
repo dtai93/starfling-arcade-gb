@@ -36,3 +36,4 @@ Phase 1 foundation
 - Added synthesized fling, catch, chain, Fever, dash, hit, graze, blast, wave, and game-over sounds plus a mute-aware festival drum loop.
 - Refreshed and inspected all four 1280x800 JPEG scenes; every capture remained below 256 KiB with no browser console errors.
 - Pushed each art, sprite, effects, and HUD milestone; audio milestone is the final Phase 4 change.
+- Repositioned the cover star onto its dotted return arc, reviewed the final set, and verified packaged output with `node main.ts`.

@@ -52,7 +52,7 @@ function rainFan(x, y, targetX, targetY) {
 
 export function drawShotDecor(ctx, name) {
   if (name === "cover") {
-    ctx.save(); ctx.translate(690, 500); ctx.rotate(-0.14); ctx.textAlign = "left";
+    ctx.save(); ctx.translate(760, 545); ctx.rotate(-0.14); ctx.textAlign = "left";
     ctx.fillStyle = "#fff1bd"; ctx.font = "bold 52px Trebuchet MS";
     ctx.strokeStyle = "#251836"; ctx.lineWidth = 12; ctx.strokeText("5-STAR CHAIN!", 0, 0);
     ctx.fillText("5-STAR CHAIN!", 0, 0); ctx.restore();
