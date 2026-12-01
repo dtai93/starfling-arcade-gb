@@ -57,8 +57,9 @@ export function drawShotDecor(ctx, name) {
 
 function badge(ctx, text, x, y, color) {
   ctx.font = "bold 23px Trebuchet MS"; ctx.textAlign = "center";
+  const width = Math.max(156, ctx.measureText(text).width + 34);
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#f4d184"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(x - 78, y - 28, 156, 42, 12); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(x - width / 2, y - 28, width, 42, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = color; ctx.fillText(text, x, y);
 }
 
