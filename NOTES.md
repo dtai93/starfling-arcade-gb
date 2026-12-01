@@ -44,3 +44,12 @@ Phase 1 foundation
 - Game-over critique: score report and death reason read clearly, but the culprit portrait clipped at the right edge; moved it inside the card.
 - Captured and inspected the full four-shot set across three passes; third-pass render sizes matched the previous pass.
 - Final screenshots are 1280x800 JPEGs under 256 KiB; the gshot runs reported no browser console errors.
+
+## Phase 6 - Final review
+- Separated deterministic shot setup and full-frame rendering from the boot loop; all game modules now stay within 300 lines.
+- Re-captured and inspected the cover, aim, boss, and game-over screenshots at 1280x800; all remain below 256 KiB.
+- Verified the plain title page and every scripted screenshot in headless Chrome with no game console errors.
+- Exercised Enter, A movement, held mouse aim/release, and R restart through real Chrome input events.
+- Parsed all 43 JavaScript modules and checked source comments, seeded randomness, and static-only game assets.
+- Ran `main.ts` twice into `out/`; dossier hashes matched, with the game entry and four screenshots copied correctly.
+- Confirmed README sections, screenshot metadata, MIT license, ignore rules, and unchanged vendor/owner files.

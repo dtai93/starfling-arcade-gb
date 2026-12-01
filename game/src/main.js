@@ -3,41 +3,31 @@ import { STEP } from "./core/config.js";
 import { random, seedRandom } from "./core/random.js";
 import { endInputFrame, held, installInput, pointerState, scriptInputFrame, tapped } from "./core/input.js";
 import { setupCanvas } from "./render/canvas-setup.js";
-import { drawRiver } from "./render/river-scene.js";
-import { drawNa } from "./render/sprites-na.js";
 import { makePlayer, updatePlayer } from "./play/raft-player.js";
-import { drawAimArc } from "./play/aim-arc.js";
-import { drawStar, makeStar, updateStar } from "./play/star-boomerang.js";
+import { makeStar, updateStar } from "./play/star-boomerang.js";
 import { playerHit, starHits } from "./play/collisions.js";
-import { drawPops, scorePop, updatePops } from "./play/chain-scoring.js";
-import { makeSoot, drawSoot, updateSoot } from "./enemies/soot-puff.js";
-import { makeHawk, drawHawk, updateHawk } from "./enemies/kite-hawk.js";
-import { makeCandleFleet, makeCandleThief, drawCandleBoats, drawCandleThief, updateCandleThief } from "./enemies/candle-thief.js";
-import { makeFirecrackerToad, drawFirecrackerToad, triggerToadBlast, toadBlastHitsPlayer, updateFirecrackerToad } from "./enemies/firecracker-toad.js";
-import { makeRainImp, drawRainImp, drawRainShots, updateRainImp } from "./enemies/rain-imp.js";
-import { makeEclipseToadBoss, updateEclipseToad, bossWeakSpot, damageBoss, bossHitsPlayer, drawEclipseToad, drawBossTongue, drawBossStatus } from "./enemies/eclipse-toad-boss.js";
-import { drawGrazeSparks, updateGraze } from "./play/graze.js";
+import { scorePop, updatePops } from "./play/chain-scoring.js";
+import { makeSoot, updateSoot } from "./enemies/soot-puff.js";
+import { makeHawk, updateHawk } from "./enemies/kite-hawk.js";
+import { makeCandleFleet, makeCandleThief, updateCandleThief } from "./enemies/candle-thief.js";
+import { makeFirecrackerToad, triggerToadBlast, toadBlastHitsPlayer, updateFirecrackerToad } from "./enemies/firecracker-toad.js";
+import { makeRainImp, updateRainImp } from "./enemies/rain-imp.js";
+import { makeEclipseToadBoss, updateEclipseToad, bossWeakSpot, damageBoss, bossHitsPlayer } from "./enemies/eclipse-toad-boss.js";
+import { updateGraze } from "./play/graze.js";
 import { makeWaveDirector, updateWaveDirector } from "./play/wave-director.js";
-import { patternForWave } from "./play/wave-patterns.js";
 import { continueWithCredit, loseCandleLife, loseLife, makeLifeCredits } from "./play/lives-credits.js";
 import { makeGameState, transitionGame } from "./play/game-state.js";
-import { drawHudTop } from "./ui/hud-top.js";
-import { drawKeyHint } from "./ui/key-hint-bar.js";
-import { drawGameOver } from "./ui/game-over-card.js";
-import { drawShotDecor, shotPreset } from "./shots/shot-scenes.js";
-import { drawDeathReason } from "./ui/death-reason.js";
 import {
   playDash, playFanfare, playFever, playFling, playGameOver, playGraze, playHit,
   playPop, playReturn, playToadBlast, startFestivalLoop, toggleMute,
 } from "./audio/synth.js";
 import { chargeFever, makeFever, updateFever } from "./play/festival-fever.js";
-import { drawWaveCard } from "./ui/wave-card.js";
-import { drawAttract } from "./ui/title-attract.js";
 import { loadScores, saveRun } from "./core/storage.js";
-import { drawCallouts, makeCallouts, triggerCallout, updateCallouts } from "./render/callouts.js";
-import { evaluateFeats } from "./play/feats.js";
-import { burstParticles, drawParticles, updateParticles } from "./render/particles.js";
-import { drawScreenFx, impactScreen, makeScreenFx, shakeWorld, stopForFrames, updateScreenFx } from "./render/screen-fx.js";
+import { makeCallouts, triggerCallout, updateCallouts } from "./render/callouts.js";
+import { burstParticles, updateParticles } from "./render/particles.js";
+import { impactScreen, makeScreenFx, stopForFrames, updateScreenFx } from "./render/screen-fx.js";
+import { prepareShot } from "./shots/shot-setup.js";
+import { drawGameFrame } from "./render/game-frame.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -67,12 +57,6 @@ const screenFx = makeScreenFx();
 let damageCount = 0, feverActivations = 0, bossesDefeated = 0, grazeCount = 0, longFlings = 0;
 let totalCandlesSaved = 0;
 let waveScores = [];
-
-function plate(text, x, y, size = 25) {
-  ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
-  ctx.textAlign = "center"; ctx.lineWidth = 6; ctx.strokeStyle = "#1b1430";
-  ctx.strokeText(text, x, y); ctx.fillStyle = "#fff1c8"; ctx.fillText(text, x, y);
-}
 
 function restart() {
   player = makePlayer(); star = makeStar(); enemies = []; pops = [];
@@ -271,125 +255,30 @@ function update(dt) {
   endInputFrame();
 }
 
-function prepareShot() {
-  if (!shotName) return;
-  const preset = shotPreset(shotName);
-  transitionGame(gameState, "play"); player.x = preset.x;
-  for (let i = 0; i < 48; i++) {
-    scriptInputFrame({ x: preset.pointer?.x ?? player.x + 280, y: preset.pointer?.y ?? 330, held: true });
-    update(STEP);
-  }
-  scriptInputFrame({ x: preset.pointer?.x ?? player.x + 280, y: preset.pointer?.y ?? 330, released: true });
-  update(STEP);
-  for (let i = 0; i < 36; i++) { scriptInputFrame(); update(STEP); }
-  score = preset.score; wave = preset.wave; lifeCredits = makeLifeCredits();
-  eclipseBoss = shotName === "boss" ? makeEclipseToadBoss() : null;
-  if (eclipseBoss) {
-    eclipseBoss.rise = 1; eclipseBoss.y = 235; eclipseBoss.moon = 0.6;
-    eclipseBoss.hp = 6; eclipseBoss.phase = "lash"; eclipseBoss.lash = 1;
-    eclipseBoss.tongueX = 620; eclipseBoss.tongueY = 580;
-  }
-  lifeCredits.lives = preset.lives; transitionGame(gameState, preset.mode);
-  player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
-  grazeSparks = [];
-  if (shotName === "cover") {
-    const imp = enemies.find((enemy) => enemy.kind === "RAIN IMP");
-    if (imp) {
-      const passingShot = { x: player.x + 60, y: player.y, radius: 8, alive: true, grazed: false };
-      imp.shots.push(passingShot);
-      updateGraze(player, [passingShot], grazeSparks, 0);
-    }
-  }
-  candleBoats = makeCandleFleet();
-  for (let i = preset.candlesRemaining; i < candleBoats.length; i++) candleBoats[i].alive = false;
-  player.dashCooldown = shotName === "boss" ? 0.68 : 0;
-  maxChain = shotName === "gameover" ? 9 : 0;
-  candlesSaved = shotName === "gameover" ? 31 : preset.candlesRemaining;
-  totalCandlesSaved = candlesSaved;
-  waveScores = shotName === "gameover"
-    ? [11200, 23600, 19800, 35100, 30200, 48600, 41500, 59300, 52800, 72100, 68100, 186920]
-    : [];
-  particles = [];
-  screenFx.shake = 0; screenFx.flash = 0; screenFx.hitStop = 0;
-  if (shotName === "cover") {
-    burstParticles(particles, 820, 195, 48, ["#ffda78", "#f27662", "#7ed5d0"]);
-    burstParticles(particles, 880, 425, 22, ["#ffe18a", "#f65b49", "#fff0b5"]);
-  } else if (shotName === "boss") {
-    burstParticles(particles, 715, 525, 18, ["#ffe08a", "#ffb65f", "#fff4c4"]);
-  }
-  damageCount = shotName === "gameover" ? 1 : 0;
-  feverActivations = shotName === "boss" ? 1 : 0;
-  bossesDefeated = 0; grazeCount = 0; longFlings = 0;
-  waveCardTimer = 0;
-  fever = makeFever();
-  fever.meter = shotName === "cover" ? 0.8 : shotName === "aim" ? 0.3 : 1;
-  if (shotName === "boss") fever.timer = 8;
-  star = makeStar();
-  if (shotName === "cover" || shotName === "boss") {
-    star.mode = "return"; star.x = shotName === "cover" ? 680 : 620;
-    star.y = shotName === "cover" ? 605 : 580;
-    star.chain = shotName === "cover" ? 5 : 3; star.long = true;
-    star.fever = shotName === "boss";
-  }
-  if (preset.pointer) scriptInputFrame(preset.pointer);
-  else scriptInputFrame();
-  window.__shotReady = true;
-}
-
-prepareShot();
+const shotState = {
+  gameState, player, star, enemies, pops, score, wave, lifeCredits, eclipseBoss,
+  grazeSparks, candleBoats, maxChain, candlesSaved, totalCandlesSaved, waveScores,
+  particles, screenFx, damageCount, feverActivations, bossesDefeated, grazeCount,
+  longFlings, waveCardTimer, fever,
+};
+prepareShot(shotName, shotState, STEP, update, scriptInputFrame);
+({
+  player, star, enemies, pops, score, wave, lifeCredits, eclipseBoss, grazeSparks,
+  candleBoats, maxChain, candlesSaved, totalCandlesSaved, waveScores, particles,
+  damageCount, feverActivations, bossesDefeated, grazeCount, longFlings,
+  waveCardTimer, fever,
+} = shotState);
+if (shotName) window.__shotReady = true;
 
 function render() {
-  ctx.save();
-  shakeWorld(ctx, screenFx, sceneTime);
-  drawRiver(ctx, sceneTime, eclipseBoss);
-  drawBossTongue(ctx, eclipseBoss);
-  drawBossStatus(ctx, eclipseBoss);
-  drawCandleBoats(ctx, candleBoats, sceneTime);
-  drawAimArc(ctx, player, pointerState());
-  for (const enemy of enemies) {
-    if (enemy.kind === "SOOT PUFF") drawSoot(ctx, enemy);
-    else if (enemy.kind === "KITE HAWK") drawHawk(ctx, enemy);
-    else if (enemy.kind === "CANDLE THIEF") drawCandleThief(ctx, enemy);
-    else if (enemy.kind === "FIRECRACKER TOAD") drawFirecrackerToad(ctx, enemy);
-    else if (enemy.kind === "RAIN IMP") { drawRainImp(ctx, enemy); drawRainShots(ctx, enemy); }
-  }
-  drawStar(ctx, star);
-  drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown, sceneTime);
-  drawPops(ctx, pops);
-  drawCallouts(ctx, callouts);
-  drawGrazeSparks(ctx, grazeSparks);
-  drawParticles(ctx, particles);
-  ctx.restore();
-  drawScreenFx(ctx, screenFx, lifeCredits.lives);
-  if (!shotName) drawWaveCard(ctx, wave, waveCardTimer, {
-    phase: waveDirector.phase, pattern: patternForWave(wave),
-    candles: candleBoats.filter((boat) => boat.alive).length,
+  drawGameFrame(ctx, {
+    sceneTime, screenFx, eclipseBoss, candleBoats, player, enemies, star, pops,
+    callouts, grazeSparks, particles, shotName, wave, waveCardTimer, waveDirector,
+    gameState, deathTimer, deathTarget, deathCause, score, hiScores, lifeCredits,
+    maxChain, candlesSaved, waveScores, damageCount, totalCandlesSaved,
+    feverActivations, bossesDefeated, grazeCount, longFlings, fever, muted,
+    pointer: pointerState(),
   });
-  if (gameState.mode === "title") drawAttract(ctx, sceneTime, hiScores);
-  if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
-  if (shotName) drawShotDecor(ctx, shotName);
-  if (gameState.mode === "pause") plate("PAUSED · P TO RETURN", 640, 390, 40);
-  const best = shotName ? 210000 : Math.max(210000, hiScores[0]?.score ?? 0);
-  if (gameState.mode === "gameover") drawGameOver(ctx, {
-    score, best, wave, chain: maxChain, candles: candlesSaved, cause: deathCause,
-    waveScores,
-    feats: shotName === "gameover" ? [
-      { name: "10-STAR CHAIN", icon: "10" },
-      { name: "NO-HIT WAVE", icon: "0" },
-      { name: "SAVE ALL CANDLES", icon: "5" },
-    ] : evaluateFeats({
-      score, wave, chain: maxChain, candles: totalCandlesSaved, hits: damageCount,
-      feverActivations, bossesDefeated, grazes: grazeCount, longFlings,
-    }),
-    scores: shotName === "gameover" ? undefined : hiScores,
-    canContinue: !shotName && lifeCredits.lives === 0 && lifeCredits.credits > 0,
-  });
-  drawHudTop(ctx, {
-    score, best, lives: lifeCredits.lives, credits: lifeCredits.credits,
-    wave, fever: fever.meter, feverActive: fever.timer > 0,
-    feverSeconds: fever.timer, chain: star.chain,
-  });
-  drawKeyHint(ctx, 7, muted);
 }
 
 function frame(now) {
