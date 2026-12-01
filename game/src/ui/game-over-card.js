@@ -1,5 +1,11 @@
 // Show the final run report, death explanation, score history, and local table.
-export function drawGameOver(ctx) {
+export function drawGameOver(ctx, stats = {}) {
+  const score = Math.floor(stats.score ?? 186920).toLocaleString("en-US");
+  const best = Math.floor(stats.best ?? 210000).toLocaleString("en-US");
+  const wave = stats.wave ?? 12;
+  const chain = stats.chain ?? 9;
+  const candles = stats.candles ?? 31;
+  const cause = stats.cause || "HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS";
   ctx.fillStyle = "rgba(18,16,39,.79)"; ctx.fillRect(0, 0, 1280, 800);
   ctx.fillStyle = "rgba(37,28,59,.91)"; ctx.strokeStyle = "#f3ca70"; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.roundRect(132, 124, 1016, 592, 24); ctx.fill(); ctx.stroke();
@@ -13,12 +19,12 @@ export function drawGameOver(ctx) {
   ctx.textAlign = "center"; ctx.fillStyle = "#ffdf85"; ctx.font = "bold 50px Trebuchet MS";
   ctx.fillText("GAME OVER", 640, 184);
   ctx.fillStyle = "#fff4d5"; ctx.font = "bold 26px Trebuchet MS"; ctx.fillText("FINAL SCORE", 640, 222);
-  ctx.font = "bold 58px Trebuchet MS"; ctx.fillText("186,920", 640, 280);
+  ctx.font = "bold 58px Trebuchet MS"; ctx.fillText(score, 640, 280);
   ctx.textAlign = "left"; ctx.font = "bold 22px Trebuchet MS"; ctx.fillStyle = "#fff1c8";
-  ctx.fillText("BEST 210,000", 185, 325); ctx.fillText("WAVE 12", 445, 325);
-  ctx.fillText("LONGEST CHAIN 9", 615, 325); ctx.fillText("CANDLES SAVED 31", 900, 325);
+  ctx.fillText(`BEST ${best}`, 185, 325); ctx.fillText(`WAVE ${wave}`, 445, 325);
+  ctx.fillText(`LONGEST CHAIN ${chain}`, 615, 325); ctx.fillText(`CANDLES SAVED ${candles}`, 900, 325);
   ctx.fillStyle = "#df6660"; ctx.font = "bold 19px Trebuchet MS";
-  ctx.fillText("CAUSE: HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS", 185, 365);
+  ctx.fillText(`CAUSE: ${cause}`, 185, 365);
 
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#a98b59"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(178, 386, 502, 158, 12); ctx.fill(); ctx.stroke();

@@ -1,8 +1,8 @@
 // Draw compact key caps and labels across the lower edge of the playfield.
-export function drawKeyHint(ctx, seed = 7) {
+export function drawKeyHint(ctx, seed = 7, muted = false) {
   ctx.fillStyle = "rgba(25,21,48,.94)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(16, 742, 1248, 45, 12); ctx.fill(); ctx.stroke();
-  const items = [["A D", "MOVE"], ["MOUSE", "HOLD AIM"], ["UP", "RELEASE"], ["SPACE", "DASH"], ["P", "PAUSE"], ["M", "MUTE"], ["R", "RESTART"]];
+  const items = [["A D", "MOVE"], ["MOUSE", "HOLD AIM"], ["UP", "RELEASE"], ["SPACE", "DASH"], ["P", "PAUSE"], ["M", muted ? "MUTED" : "MUTE"], ["R", "RESTART"]];
   let x = 31;
   for (const [key, label] of items) {
     ctx.font = "bold 15px Trebuchet MS"; const width = key.length * 9 + 15;

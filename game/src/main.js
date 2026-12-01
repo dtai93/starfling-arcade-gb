@@ -16,6 +16,9 @@ import { drawHudTop } from "./ui/hud-top.js";
 import { drawKeyHint } from "./ui/key-hint-bar.js";
 import { drawGameOver } from "./ui/game-over-card.js";
 import { drawShotDecor, shotPreset } from "./shots/shot-scenes.js";
+import { drawDeathReason } from "./ui/death-reason.js";
+import { playTone, toggleMute } from "./audio/synth.js";
+import { chargeFever, makeFever, updateFever } from "./play/festival-fever.js";
 
 const canvas = document.querySelector("#game");
 const ctx = setupCanvas(canvas);
@@ -28,6 +31,10 @@ let star = makeStar();
 let enemies = [], pops = [], nextSpawn = 1.2, spawnCount = 0;
 let mode = "title", elapsed = 0, score = 0, wave = 1, lives = 3;
 let accumulator = 0, previous = 0;
+let deathTimer = 0, deathTarget = null, deathCause = "", pendingGameOver = false;
+let muted = false;
+let maxChain = 0, candlesSaved = 5;
+let fever = makeFever();
 
 function plate(text, x, y, size = 25) {
   ctx.font = `bold ${size}px Trebuchet MS, Segoe UI, sans-serif`;
@@ -38,18 +45,33 @@ function plate(text, x, y, size = 25) {
 function restart() {
   player = makePlayer(); star = makeStar(); enemies = []; pops = [];
   nextSpawn = 1.2; spawnCount = 0; mode = "play"; elapsed = 0; score = 0; wave = 1; lives = 3;
+  deathTimer = 0; deathTarget = null; deathCause = ""; pendingGameOver = false;
+  maxChain = 0; candlesSaved = 5;
+  fever = makeFever();
 }
 
 function update(dt) {
-  elapsed += dt;
   if (tapped("r")) restart();
+  if (tapped("m")) muted = toggleMute();
+  if (deathTimer > 0) {
+    deathTimer = Math.max(0, deathTimer - dt);
+    if (deathTimer === 0 && pendingGameOver) mode = "gameover";
+    endInputFrame(); return;
+  }
+  if (mode === "gameover") { endInputFrame(); return; }
+  elapsed += dt;
+  updateFever(fever, dt);
+  star.fever = fever.timer > 0;
   if (mode === "title" && (tapped("enter") || tapped(" "))) mode = "play";
   if (tapped("p") && mode === "play") mode = "pause";
   else if (tapped("p") && mode === "pause") mode = "play";
   if (mode === "play") {
     const direction = Number(held("d") || held("arrowright")) - Number(held("a") || held("arrowleft"));
+    if (tapped(" ") && player.dashCooldown === 0) playTone(180, 0.16, "sawtooth");
+    const pointer = pointerState();
+    if (pointer.released && star.mode === "ready" && star.charge > 0) playTone(340, 0.18, "sawtooth");
     updatePlayer(player, { direction, dash: tapped(" ") }, dt);
-    updateStar(star, player, pointerState(), dt);
+    updateStar(star, player, pointer, dt);
     if (elapsed > 26) wave = Math.floor(elapsed / 26) + 1;
     if (elapsed >= nextSpawn) {
       const x = 130 + random() * 1020;
@@ -61,12 +83,23 @@ function update(dt) {
       else updateHawk(enemy, player, dt);
       for (const hit of starHits(star, [enemy])) {
         star.chain++;
+        maxChain = Math.max(maxChain, star.chain);
+        if (chargeFever(fever, star.chain)) playTone(880, 0.3);
         const pop = scorePop(star.chain, hit.x, hit.y, star.long);
+        if (fever.timer > 0) pop.points *= 2;
         score += pop.points; pops.push(pop);
+        playTone(480 + star.chain * 72, 0.08);
       }
       if (enemy.alive && playerHit(player, enemy)) {
         enemy.alive = false; lives = Math.max(0, lives - 1);
-        if (lives === 0) { mode = "gameover"; break; }
+        deathTimer = 0.6; player.invulnerable = 0.9;
+        deathTarget = { x: enemy.x, y: enemy.y, radius: enemy.radius };
+        deathCause = enemy.kind === "KITE HAWK"
+          ? "HIT BY KITE HAWK DIVE — WATCH THE RED CHEVRONS"
+          : `HIT BY ${enemy.kind}`;
+        pendingGameOver = lives === 0;
+        playTone(135, 0.34, "sawtooth");
+        break;
       }
     }
     enemies = enemies.filter((enemy) => enemy.alive && enemy.y < 850);
@@ -88,6 +121,11 @@ function prepareShot() {
   for (let i = 0; i < 36; i++) { scriptInputFrame(); update(STEP); }
   score = preset.score; wave = preset.wave; lives = preset.lives; mode = preset.mode;
   player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
+  maxChain = shotName === "gameover" ? 9 : 0;
+  candlesSaved = shotName === "gameover" ? 31 : 5;
+  fever = makeFever();
+  fever.meter = shotName === "cover" ? 0.8 : shotName === "aim" ? 0.3 : 1;
+  if (shotName === "boss") fever.timer = 8;
   star = makeStar();
   if (shotName === "cover" || shotName === "boss") {
     star.mode = "return"; star.x = shotName === "cover" ? 745 : 690;
@@ -112,6 +150,7 @@ function render() {
   drawStar(ctx, star);
   drawNa(ctx, player.x, player.y, player.invulnerable);
   drawPops(ctx, pops);
+  if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);
   if (mode === "title") {
     ctx.fillStyle = "rgba(18,18,43,.62)"; ctx.fillRect(285, 115, 710, 300);
@@ -122,9 +161,9 @@ function render() {
     plate("PRESS ENTER TO BEGIN", 640, 465, 26);
   }
   if (mode === "pause") plate("PAUSED · P TO RETURN", 640, 390, 40);
-  if (mode === "gameover") drawGameOver(ctx);
-  drawHudTop(ctx, { score, best: 210000, lives, wave, fever: Math.min(1, score / 160000), chain: star.chain });
-  drawKeyHint(ctx, 7);
+  if (mode === "gameover") drawGameOver(ctx, { score, best: 210000, wave, chain: maxChain, candles: candlesSaved, cause: deathCause });
+  drawHudTop(ctx, { score, best: 210000, lives, wave, fever: fever.meter, feverActive: fever.timer > 0, chain: star.chain });
+  drawKeyHint(ctx, 7, muted);
 }
 
 function frame(now) {

@@ -33,8 +33,8 @@ export function drawShotDecor(ctx, name) {
     ctx.fillStyle = "#fff1bd"; ctx.font = "bold 52px Trebuchet MS";
     ctx.strokeStyle = "#251836"; ctx.lineWidth = 12; ctx.strokeText("5-STAR CHAIN!", 0, 0);
     ctx.fillText("5-STAR CHAIN!", 0, 0); ctx.restore();
-    drawBurst(ctx, 870, 305); drawFan(ctx, 1020, 250);
-    badge(ctx, "+150 x5", 760, 410, "#ffd75f"); badge(ctx, "GRAZE +50", 330, 520, "#8de8e1");
+    drawBurst(ctx, 870, 305); drawConfetti(ctx, 820, 195); drawFan(ctx, 1020, 250);
+    badge(ctx, "+150 x5", 690, 365, "#ffd75f"); badge(ctx, "GRAZE +50", 330, 520, "#8de8e1");
     label(ctx, "4 / 5 CANDLES", 1060, 694);
   } else if (name === "aim") {
     ctx.fillStyle = "rgba(31,25,55,.92)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
@@ -81,6 +81,16 @@ function drawFan(ctx, x, y) {
     ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + 100); ctx.stroke();
     ctx.fillStyle = "#9ce9e8"; ctx.beginPath(); ctx.arc(x + dx, y + 100, 8, 0, 7); ctx.fill();
   }
+}
+
+function drawConfetti(ctx, x, y) {
+  const bits = [[-46,-20,0],[-25,12,1],[2,-31,0],[24,-9,1],[48,18,0],[-8,30,1],[37,-34,1]];
+  bits.forEach(([dx, dy, color], i) => {
+    ctx.save(); ctx.translate(x + dx, y + dy); ctx.rotate(i * 0.7);
+    ctx.fillStyle = color ? "#ffd55b" : "#f05b50";
+    ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 2;
+    ctx.fillRect(-6, -11, 12, 22); ctx.strokeRect(-6, -11, 12, 22); ctx.restore();
+  });
 }
 
 function drawBoss(ctx) {

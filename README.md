@@ -15,14 +15,15 @@ STARFLING is a hand-drawn 2D arcade game set on the Thu Bon River during Hoi An'
 
 ## How to score
 
-Strike as many enemies as possible with one outbound-and-return throw. Each hit increases the throw's chain multiplier; holding aim for at least 0.6 seconds sends the star farther and pays a long-fling bonus. Catch the returning star to throw again.
+Strike as many enemies as possible with one outbound-and-return throw. Each hit increases the throw's chain multiplier; holding aim for at least 0.6 seconds sends the star farther and pays a long-fling bonus. Consecutive hits build Festival Fever, doubling points for eight seconds. Catch the returning star to throw again.
 
 ## Features
 
 - Fixed-step canvas play with seeded randomness and DPR-aware 16:10 rendering
 - A warm illustrated river scene, floating candle boats, and outlined festival HUD
-- Returning-star aiming arc, Soot Puffs, diving Kite Hawks, score pops, and four deterministic showcase scenes
-- A final-score report with wave sparkline, rank, local initials table, and feat medals
+- Returning-star aiming arc, Soot Puffs, diving Kite Hawks, score pops, Festival Fever, and four deterministic showcase scenes
+- Synthesized local fling, dash, hit, and chain tones with an **M** mute toggle
+- A brief hit-stop with a culprit marker and final-score report with sparkline, rank, initials table, and medals
 
 ## Run it
 
