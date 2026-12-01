@@ -12,9 +12,9 @@ export function drawHudTop(ctx, { score, best, lives, wave, fever = 0, chain = 0
 
   plate(ctx, 427, 13, 426, 91);
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe6a3";
-  ctx.font = "bold 52px Trebuchet MS"; ctx.fillText(String(score).padStart(6, "0"), 640, 64);
+  ctx.font = "bold 52px Trebuchet MS"; ctx.fillText(Math.floor(score).toLocaleString("en-US"), 640, 64);
   ctx.font = "bold 19px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
-  ctx.fillText(`SCORE  ·  HI ${String(best).padStart(6, "0")}`, 640, 91);
+  ctx.fillText(`SCORE  ·  HI ${Math.floor(best).toLocaleString("en-US")}`, 640, 91);
 
   plate(ctx, 1014, 16, 244, 91);
   ctx.textAlign = "left"; ctx.font = "bold 27px Trebuchet MS"; ctx.fillStyle = "#fff1c8";

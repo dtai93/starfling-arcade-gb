@@ -38,9 +38,12 @@ export function updateStar(star, player, pointer, dt) {
 
 export function drawStar(ctx, star) {
   if (star.mode === "ready") return;
-  const radius = 23;
+  const radius = star.fever ? 46 : 23;
   ctx.save(); ctx.translate(star.x, star.y); ctx.rotate(star.t * 9);
-  ctx.fillStyle = "#ffda62"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
+  ctx.shadowColor = star.fever ? "#ffcf49" : "#fff0a5";
+  ctx.shadowBlur = star.fever ? 32 : 14;
+  ctx.fillStyle = star.fever ? "#ffbd39" : "#ffda62";
+  ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
     const a = -Math.PI / 2 + i * Math.PI / 5;

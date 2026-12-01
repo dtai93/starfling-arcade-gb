@@ -31,3 +31,9 @@ export function held(key) { return down.has(key); }
 export function tapped(key) { return pressed.has(key); }
 export function pointerState() { return pointer; }
 export function endInputFrame() { pressed.clear(); pointer.released = false; }
+
+export function scriptInputFrame({ keys = [], x = pointer.x, y = pointer.y, held: isHeld = false, released = false } = {}) {
+  down.clear(); pressed.clear();
+  for (const key of keys) { down.add(key); pressed.add(key); }
+  pointer.x = x; pointer.y = y; pointer.held = isHeld; pointer.released = released;
+}
