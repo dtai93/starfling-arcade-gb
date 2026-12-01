@@ -59,6 +59,10 @@ function update(dt) {
     endInputFrame(); return;
   }
   if (mode === "gameover") { endInputFrame(); return; }
+  if (mode === "pause") {
+    if (tapped("p")) mode = "play";
+    endInputFrame(); return;
+  }
   elapsed += dt;
   updateFever(fever, dt);
   star.fever = fever.timer > 0;
@@ -121,6 +125,7 @@ function prepareShot() {
   for (let i = 0; i < 36; i++) { scriptInputFrame(); update(STEP); }
   score = preset.score; wave = preset.wave; lives = preset.lives; mode = preset.mode;
   player.x = preset.x; player.y = 625; enemies = preset.enemies; pops = [];
+  player.dashCooldown = shotName === "boss" ? 0.68 : 0;
   maxChain = shotName === "gameover" ? 9 : 0;
   candlesSaved = shotName === "gameover" ? 31 : 5;
   fever = makeFever();
@@ -148,7 +153,7 @@ function render() {
     else drawHawk(ctx, enemy);
   }
   drawStar(ctx, star);
-  drawNa(ctx, player.x, player.y, player.invulnerable);
+  drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown);
   drawPops(ctx, pops);
   if (deathTimer > 0) drawDeathReason(ctx, deathTarget, deathCause);
   if (shotName) drawShotDecor(ctx, shotName);

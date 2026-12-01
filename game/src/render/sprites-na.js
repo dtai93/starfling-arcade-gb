@@ -1,9 +1,14 @@
 // Draw Na and her outlined bamboo raft as a readable illustrated sprite.
-export function drawNa(ctx, x, y, invulnerable = 0) {
+export function drawNa(ctx, x, y, invulnerable = 0, dashCooldown = 0) {
   ctx.save();
   if (invulnerable > 0) ctx.globalAlpha = 0.55 + Math.sin(invulnerable * 45) * 0.35;
   ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430";
   ctx.fillStyle = "#ae794b"; ctx.fillRect(x - 118, y + 41, 236, 17); ctx.strokeRect(x - 118, y + 41, 236, 17);
+  if (dashCooldown > 0) {
+    ctx.strokeStyle = "#ffe08a"; ctx.lineWidth = 5; ctx.beginPath();
+    ctx.arc(x, y - 10, 68, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - dashCooldown));
+    ctx.stroke();
+  }
   for (let i = -3; i <= 3; i++) {
     ctx.beginPath(); ctx.moveTo(x + i * 31, y + 42); ctx.lineTo(x + i * 31, y + 57); ctx.stroke();
   }
