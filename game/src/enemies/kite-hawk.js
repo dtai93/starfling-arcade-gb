@@ -19,7 +19,7 @@ export function updateHawk(enemy, player, dt) {
   }
 }
 
-export function drawHawk(ctx, enemy) {
+export function drawHawk(ctx, enemy, showLabel = true) {
   ctx.save(); ctx.translate(enemy.x, enemy.y);
   ctx.shadowColor = "#ffd05c"; ctx.shadowBlur = 17;
   ctx.fillStyle = "#e94b4c"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
@@ -34,7 +34,7 @@ export function drawHawk(ctx, enemy) {
   ctx.moveTo(0, 15); ctx.lineTo(-7, 28); ctx.lineTo(0, 24); ctx.lineTo(7, 31); ctx.stroke();
   ctx.restore();
   if (enemy.state === "warn") drawTelegraph(ctx, enemy.x, enemy.y + 38, enemy.side);
-  if (enemy.state === "warn" || enemy.state === "dive") {
+  if (showLabel && (enemy.state === "warn" || enemy.state === "dive")) {
     ctx.font = "bold 18px Trebuchet MS"; ctx.textAlign = "center";
     ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 31);
     ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 31);

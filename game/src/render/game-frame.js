@@ -36,18 +36,19 @@ export function drawGameFrame(ctx, state) {
   shakeWorld(ctx, screenFx, sceneTime);
   drawRiver(ctx, sceneTime, eclipseBoss);
   drawBossTongue(ctx, eclipseBoss);
-  drawBossStatus(ctx, eclipseBoss);
+  if (shotName !== "cover") drawBossStatus(ctx, eclipseBoss);
   drawCandleBoats(ctx, candleBoats, sceneTime);
   drawAimArc(ctx, player, state.pointer);
   for (const enemy of enemies) {
-    if (enemy.kind === "SOOT PUFF") drawSoot(ctx, enemy);
-    else if (enemy.kind === "KITE HAWK") drawHawk(ctx, enemy);
-    else if (enemy.kind === "CANDLE THIEF") drawCandleThief(ctx, enemy);
-    else if (enemy.kind === "FIRECRACKER TOAD") drawFirecrackerToad(ctx, enemy);
-    else if (enemy.kind === "RAIN IMP") { drawRainImp(ctx, enemy); drawRainShots(ctx, enemy); }
+    if (enemy.kind === "SOOT PUFF") drawSoot(ctx, enemy, shotName !== "cover");
+    else if (enemy.kind === "KITE HAWK") drawHawk(ctx, enemy, shotName !== "cover");
+    else if (enemy.kind === "CANDLE THIEF") drawCandleThief(ctx, enemy, shotName !== "cover");
+    else if (enemy.kind === "FIRECRACKER TOAD") drawFirecrackerToad(ctx, enemy, shotName !== "cover");
+    else if (enemy.kind === "RAIN IMP") { drawRainImp(ctx, enemy, shotName !== "cover"); drawRainShots(ctx, enemy); }
   }
-  drawStar(ctx, star);
-  drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown, sceneTime);
+  if (shotName === "cover") drawBossStatus(ctx, eclipseBoss);
+  drawStar(ctx, star, shotName !== "cover");
+  drawNa(ctx, player.x, player.y, player.invulnerable, player.dashCooldown, sceneTime, shotName !== "cover");
   drawPops(ctx, pops);
   drawCallouts(ctx, callouts);
   drawGrazeSparks(ctx, grazeSparks);
@@ -85,7 +86,7 @@ export function drawGameFrame(ctx, state) {
   drawHudTop(ctx, {
     score, best, lives: lifeCredits.lives, credits: lifeCredits.credits,
     wave, fever: fever.meter, feverActive: fever.timer > 0,
-    feverSeconds: fever.timer, chain: star.chain,
+    feverSeconds: fever.timer, chain: star.chain, cover: shotName === "cover",
   });
-  drawKeyHint(ctx, 7, muted);
+  if (shotName !== "cover") drawKeyHint(ctx, 7, muted);
 }

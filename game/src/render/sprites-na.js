@@ -1,5 +1,5 @@
 // Draw Na and her outlined bamboo raft as a readable illustrated sprite.
-export function drawNa(ctx, x, y, invulnerable = 0, dashCooldown = 0, time = 0) {
+export function drawNa(ctx, x, y, invulnerable = 0, dashCooldown = 0, time = 0, showName = true) {
   ctx.save();
   if (invulnerable > 0) ctx.globalAlpha = 0.55 + Math.sin(invulnerable * 45) * 0.35;
   const sway = Math.sin(time * 5) * 3;
@@ -54,6 +54,9 @@ export function drawNa(ctx, x, y, invulnerable = 0, dashCooldown = 0, time = 0) 
   ctx.strokeStyle = "#57415d"; ctx.lineWidth = 3; ctx.beginPath();
   ctx.moveTo(x - 13, y - 105); ctx.quadraticCurveTo(x + 3, y - 111, x + 18, y - 104); ctx.stroke();
   ctx.fillStyle = "#ffd76c"; ctx.beginPath(); ctx.arc(x - 17, y - 96, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = "#ffdfa0"; ctx.font = "bold 28px Trebuchet MS, sans-serif"; ctx.textAlign = "center"; ctx.fillText("NA", x, y + 101);
+  if (showName) {
+    ctx.fillStyle = "#ffdfa0"; ctx.font = "bold 28px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("NA", x, y + 101);
+  }
   ctx.restore();
 }

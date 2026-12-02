@@ -29,7 +29,7 @@ export function updateRainImp(enemy, player, dt) {
   return launched;
 }
 
-export function drawRainImp(ctx, enemy) {
+export function drawRainImp(ctx, enemy, showLabel = true) {
   if (enemy.timer > 1.45) drawTelegraph(ctx, enemy.x, enemy.y + 43, 1);
   ctx.save(); ctx.translate(enemy.x, enemy.y);
   ctx.shadowColor = "#74e8fa"; ctx.shadowBlur = 18;
@@ -42,9 +42,11 @@ export function drawRainImp(ctx, enemy) {
   ctx.fillStyle = "#fff0bc"; ctx.beginPath(); ctx.ellipse(8, -8, 7, 9, 0, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#1b1430"; ctx.beginPath(); ctx.arc(10, -8, 2.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
-  ctx.font = "bold 17px Trebuchet MS"; ctx.textAlign = "center";
-  ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 34);
-  ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 34);
+  if (showLabel) {
+    ctx.font = "bold 17px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 34);
+    ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 34);
+  }
 }
 
 export function drawRainShots(ctx, enemy) {

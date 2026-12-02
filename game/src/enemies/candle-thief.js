@@ -41,7 +41,7 @@ export function drawCandleBoats(ctx, boats, time) {
   }
 }
 
-export function drawCandleThief(ctx, enemy) {
+export function drawCandleThief(ctx, enemy, showLabel = true) {
   ctx.save(); ctx.translate(enemy.x, enemy.y);
   ctx.shadowColor = "#d8a8ff"; ctx.shadowBlur = 15;
   ctx.fillStyle = "#c8a9d8"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 4;
@@ -60,7 +60,9 @@ export function drawCandleThief(ctx, enemy) {
     ctx.beginPath(); ctx.moveTo(side * 7, -8); ctx.quadraticCurveTo(side * 13, -27, side * 23, -25); ctx.stroke();
   }
   ctx.restore();
-  ctx.font = "bold 17px Trebuchet MS"; ctx.textAlign = "center";
-  ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 28);
-  ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 28);
+  if (showLabel) {
+    ctx.font = "bold 17px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 28);
+    ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 28);
+  }
 }

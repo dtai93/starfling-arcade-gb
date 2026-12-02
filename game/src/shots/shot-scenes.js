@@ -53,12 +53,12 @@ function rainFan(x, y, targetX, targetY) {
 export function drawShotDecor(ctx, name) {
   if (name === "cover") {
     ctx.save(); ctx.translate(760, 545); ctx.rotate(-0.14); ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(31,25,55,.94)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(-18, -57, 390, 72, 12); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#fff1bd"; ctx.font = "bold 52px Trebuchet MS";
     ctx.strokeStyle = "#251836"; ctx.lineWidth = 12; ctx.strokeText("5-STAR CHAIN!", 0, 0);
     ctx.fillText("5-STAR CHAIN!", 0, 0); ctx.restore();
-    drawConfetti(ctx, 820, 195);
-    badge(ctx, "+150 x5", 690, 365, "#ffd75f"); badge(ctx, "GRAZE +50", 330, 520, "#8de8e1");
-    label(ctx, "4 / 5 CANDLES", 1060, 694);
+    badge(ctx, "WEAK SPOT x3", 1060, 405, "#ffd75f", 32);
   } else if (name === "aim") {
     ctx.fillStyle = "rgba(31,25,55,.92)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(342, 113, 596, 68, 13); ctx.fill(); ctx.stroke();
@@ -75,8 +75,8 @@ export function drawShotDecor(ctx, name) {
   }
 }
 
-function badge(ctx, text, x, y, color) {
-  ctx.font = "bold 23px Trebuchet MS"; ctx.textAlign = "center";
+function badge(ctx, text, x, y, color, size = 23) {
+  ctx.font = `bold ${size}px Trebuchet MS`; ctx.textAlign = "center";
   const width = Math.max(156, ctx.measureText(text).width + 34);
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#f4d184"; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.roundRect(x - width / 2, y - 28, width, 42, 12); ctx.fill(); ctx.stroke();

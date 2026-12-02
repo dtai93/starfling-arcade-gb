@@ -33,7 +33,7 @@ export function toadBlastHitsPlayer(player, enemy) {
     || Math.abs(player.y - enemy.y) < 112 && Math.abs(player.x - enemy.x) < 42;
 }
 
-export function drawFirecrackerToad(ctx, enemy) {
+export function drawFirecrackerToad(ctx, enemy, showLabel = true) {
   if (enemy.blast > 0) {
     const alpha = enemy.blast / 0.34;
     ctx.save(); ctx.globalAlpha = alpha;
@@ -55,7 +55,9 @@ export function drawFirecrackerToad(ctx, enemy) {
   ctx.fillStyle = "#211a39"; ctx.beginPath(); ctx.arc(-16, -14, 2.5, 0, 7); ctx.arc(19, -14, 2.5, 0, 7); ctx.fill();
   ctx.fillStyle = "#467b51"; ctx.beginPath(); ctx.ellipse(0, 28, 43, 9, 0, 0, 7); ctx.fill();
   ctx.restore();
-  ctx.font = "bold 16px Trebuchet MS"; ctx.textAlign = "center";
-  ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 40);
-  ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 40);
+  if (showLabel) {
+    ctx.font = "bold 16px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.lineWidth = 5; ctx.strokeStyle = "#1b1430"; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 40);
+    ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 40);
+  }
 }

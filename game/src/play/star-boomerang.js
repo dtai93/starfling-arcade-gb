@@ -39,7 +39,7 @@ export function updateStar(star, player, pointer, dt) {
   star.y += dy / distance * step;
 }
 
-export function drawStar(ctx, star) {
+export function drawStar(ctx, star, showChain = true) {
   if (star.mode === "ready") return;
   const radius = star.fever ? 46 : 23;
   ctx.save(); ctx.translate(star.x, star.y); ctx.rotate(star.t * 9);
@@ -55,7 +55,7 @@ export function drawStar(ctx, star) {
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  if (star.chain > 0) {
+  if (showChain && star.chain > 0) {
     ctx.fillStyle = "#fff4d1"; ctx.font = "bold 20px Trebuchet MS";
     ctx.textAlign = "center"; ctx.fillText(`x${star.chain}`, star.x, star.y - 30);
   }

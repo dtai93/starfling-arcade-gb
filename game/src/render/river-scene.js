@@ -30,7 +30,7 @@ export function drawRiver(ctx, time, boss = null) {
   if (boss?.alive) {
     ctx.fillStyle = `rgba(27,20,48,${boss.moon})`;
     ctx.beginPath(); ctx.arc(1010, 190, 112, 0, Math.PI * 2); ctx.fill();
-    drawEclipseToad(ctx, boss);
+    if (!boss.coverHero) drawEclipseToad(ctx, boss);
   }
   for (let layer = 0; layer < 2; layer++) {
     ctx.fillStyle = layer ? "rgba(24,28,57,.56)" : "rgba(34,30,62,.42)";
@@ -44,6 +44,7 @@ export function drawRiver(ctx, time, boss = null) {
     }
   }
   drawShopHouses(ctx, time);
+  if (boss?.alive && boss.coverHero) drawEclipseToad(ctx, boss);
   const water = ctx.createLinearGradient(0, 390, 0, 800);
   water.addColorStop(0, "#293351"); water.addColorStop(.42, "#202b4b"); water.addColorStop(1, "#121c3b");
   ctx.fillStyle = water; ctx.fillRect(0, 400, 1280, 400);

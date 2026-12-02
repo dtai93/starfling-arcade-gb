@@ -8,26 +8,26 @@ function plate(ctx, x, y, w, h) {
   ctx.beginPath(); ctx.roundRect(x + 5, y + 5, w - 10, h - 10, 9); ctx.stroke();
 }
 
-export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever = 0, feverActive = false, feverSeconds = 0, chain = 0 }) {
+export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever = 0, feverActive = false, feverSeconds = 0, chain = 0, cover = false }) {
   plate(ctx, 22, 14, 240, 103);
   ctx.textAlign = "left"; ctx.fillStyle = "#fff1c8";
-  ctx.font = "bold 20px Trebuchet MS"; ctx.fillText("STARFLING", 38, 40);
-  ctx.font = "bold 17px Trebuchet MS"; ctx.fillText(`LIVES ${lives}`, 38, 72);
+  ctx.font = `bold ${cover ? 24 : 20}px Trebuchet MS`; ctx.fillText("STARFLING", 38, 40);
+  ctx.font = `bold ${cover ? 22 : 17}px Trebuchet MS`; ctx.fillText(`LIVES ${lives}`, 38, 72);
   for (let i = 0; i < Math.min(lives, 3); i++) drawRaftIcon(ctx, 119 + i * 31, 57);
-  ctx.font = "bold 17px Trebuchet MS"; ctx.fillText(`CREDITS ${credits}`, 38, 101);
+  ctx.font = `bold ${cover ? 22 : 17}px Trebuchet MS`; ctx.fillText(`CREDITS ${credits}`, 38, 101);
 
   plate(ctx, 427, 13, 426, 91);
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe6a3";
   ctx.font = "bold 52px Trebuchet MS"; ctx.fillText(Math.floor(score).toLocaleString("en-US"), 640, 64);
-  ctx.font = "bold 19px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
+  ctx.font = `bold ${cover ? 22 : 19}px Trebuchet MS`; ctx.fillStyle = "#fff2ce";
   ctx.fillText(`SCORE  ·  HI ${Math.floor(best).toLocaleString("en-US")}`, 640, 91);
 
   plate(ctx, 1014, 14, 244, 103);
   ctx.textAlign = "left"; ctx.font = "bold 27px Trebuchet MS"; ctx.fillStyle = "#fff1c8";
   ctx.fillText(`WAVE ${wave}`, 1031, 47);
-  ctx.font = "bold 15px Trebuchet MS";
+  ctx.font = `bold ${cover ? 22 : 15}px Trebuchet MS`;
   ctx.fillText(feverActive ? `FEVER x2 · ${Math.ceil(feverSeconds)}s` : `FEVER ${Math.round(fever * 100)}%`, 1031, 73);
-  if (chain > 0) {
+  if (chain > 0 && !cover) {
     ctx.textAlign = "right"; ctx.fillStyle = "#ffe6a3"; ctx.fillText(`CHAIN x${chain}`, 1238, 73);
   }
   ctx.fillStyle = "#3e3455"; ctx.beginPath(); ctx.roundRect(1031, 84, 204, 14, 7); ctx.fill();

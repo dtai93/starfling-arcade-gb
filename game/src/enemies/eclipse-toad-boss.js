@@ -48,7 +48,7 @@ export function bossHitsPlayer(boss, player) {
 
 export function drawEclipseToad(ctx, boss) {
   if (!boss || !boss.alive) return;
-  ctx.save(); ctx.translate(boss.x, boss.y);
+  ctx.save(); ctx.translate(boss.x, boss.y); ctx.scale(boss.artScale || 1, boss.artScale || 1);
   ctx.fillStyle = "#528653"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 9;
   ctx.beginPath(); ctx.ellipse(0, 0, 154, 125, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   for (const x of [-54, 54]) {
@@ -76,6 +76,15 @@ export function drawBossTongue(ctx, boss) {
 
 export function drawBossStatus(ctx, boss) {
   if (!boss || !boss.alive) return;
+  if (boss.coverHero) {
+    ctx.fillStyle = "rgba(31,25,55,.96)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(24, 126, 438, 112, 13); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff1bd"; ctx.font = "bold 28px Trebuchet MS";
+    ctx.fillText("ECLIPSE TOAD", 243, 158);
+    drawCoverBossBar(ctx, "MOON", 173, boss.moon, "#f5d276");
+    drawCoverBossBar(ctx, "BOSS HP", 205, boss.hp / boss.maxHp, "#f27467");
+    return;
+  }
   ctx.textAlign = "center"; ctx.fillStyle = "#fff1bd";
   ctx.font = "bold 21px Trebuchet MS";
   ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 6;
@@ -83,6 +92,15 @@ export function drawBossStatus(ctx, boss) {
   ctx.textAlign = "center"; ctx.strokeText(title, 650, 140); ctx.fillText(title, 650, 140);
   drawBossBar(ctx, "MOON", 153, boss.moon, "#f5d276");
   drawBossBar(ctx, "BOSS HP", 184, boss.hp / boss.maxHp, "#f27467");
+}
+
+function drawCoverBossBar(ctx, title, y, value, color) {
+  ctx.textAlign = "left"; ctx.font = "bold 24px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
+  ctx.fillText(title, 36, y + 21);
+  ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(140, y, 310, 24, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color; ctx.beginPath();
+  ctx.roundRect(144, y + 4, 302 * Math.max(0, Math.min(1, value)), 16, 5); ctx.fill();
 }
 
 function drawBossBar(ctx, title, y, value, color) {

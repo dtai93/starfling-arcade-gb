@@ -8,7 +8,7 @@ export function updateSoot(enemy, dt, time) {
   enemy.x = enemy.baseX + Math.sin(time * 2 + enemy.phase) * 70;
 }
 
-export function drawSoot(ctx, enemy) {
+export function drawSoot(ctx, enemy, showLabel = true) {
   ctx.save(); ctx.shadowColor = "#d9b8ff"; ctx.shadowBlur = 16;
   ctx.fillStyle = "#665b84"; ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5;
   ctx.beginPath();
@@ -23,7 +23,9 @@ export function drawSoot(ctx, enemy) {
   ctx.arc(enemy.x + 27, enemy.y + 13, 4, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = "#d8c8dd"; ctx.beginPath(); ctx.arc(enemy.x - 8, enemy.y - 7, 6, 0, 7); ctx.fill();
   ctx.fillStyle = "#24192e"; ctx.beginPath(); ctx.arc(enemy.x + 8, enemy.y - 4, 4, 0, 7); ctx.fill();
-  ctx.font = "bold 18px Trebuchet MS"; ctx.textAlign = "center";
-  ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 37);
-  ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 37);
+  if (showLabel) {
+    ctx.font = "bold 18px Trebuchet MS"; ctx.textAlign = "center";
+    ctx.strokeStyle = "#1b1430"; ctx.lineWidth = 5; ctx.strokeText(enemy.kind, enemy.x, enemy.y - 37);
+    ctx.fillStyle = "#fff2ce"; ctx.fillText(enemy.kind, enemy.x, enemy.y - 37);
+  }
 }

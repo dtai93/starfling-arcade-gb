@@ -53,3 +53,13 @@ Phase 1 foundation
 - Parsed all 43 JavaScript modules and checked source comments, seeded randomness, and static-only game assets.
 - Ran `main.ts` twice into `out/`; dossier hashes matched, with the game entry and four screenshots copied correctly.
 - Confirmed README sections, screenshot metadata, MIT license, ignore rules, and unchanged vendor/owner files.
+
+## Phase 7 - Cover refinement
+- Removed enemy-name overlays and the bottom key strip from the cover only; removed the stray raft-name label.
+- Enlarged cover HUD labels on their plates and retained the score, lives, wave, and Fever meter.
+- Made the Eclipse Toad the oversized cover centerpiece, partially obscuring the moon behind the Hoi An houses.
+- Added prominent MOON and BOSS HP bars, a plated WEAK SPOT x3 callout, and a plated 5-STAR CHAIN headline.
+- Kept live gameplay mechanics and non-cover HUD presentation unchanged.
+- Re-captured all four deterministic 1280x800 JPEG scenes and checked the full-size images plus a 250px thumbnail contact sheet.
+- Added a pre-copy check for exactly four JPEG screenshots; the required dossier caps remain unchanged.
+- Verified two `node main.ts` runs produced identical dossier hashes and copied all four screenshots under the byte limit.

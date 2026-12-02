@@ -3,7 +3,6 @@ import { makePlayer } from "../play/raft-player.js";
 import { makeStar } from "../play/star-boomerang.js";
 import { makeCandleFleet } from "../enemies/candle-thief.js";
 import { makeEclipseToadBoss } from "../enemies/eclipse-toad-boss.js";
-import { updateGraze } from "../play/graze.js";
 import { makeLifeCredits } from "../play/lives-credits.js";
 import { makeFever } from "../play/festival-fever.js";
 import { transitionGame } from "../play/game-state.js";
@@ -28,11 +27,17 @@ export function prepareShot(shotName, state, step, update, scriptInputFrame) {
   state.score = preset.score;
   state.wave = preset.wave;
   state.lifeCredits = makeLifeCredits();
-  state.eclipseBoss = shotName === "boss" ? makeEclipseToadBoss() : null;
-  if (state.eclipseBoss) {
+  state.eclipseBoss = shotName === "boss" || shotName === "cover" ? makeEclipseToadBoss() : null;
+  if (state.eclipseBoss && shotName === "boss") {
     Object.assign(state.eclipseBoss, {
       rise: 1, y: 235, moon: 0.6, hp: 6, phase: "lash", lash: 1,
       tongueX: 620, tongueY: 580,
+    });
+  }
+  if (state.eclipseBoss && shotName === "cover") {
+    Object.assign(state.eclipseBoss, {
+      x: 800, y: 290, rise: 1, moon: 0.65, hp: 6, phase: "lash", lash: 0.72,
+      tongueX: 650, tongueY: 505, coverHero: true, artScale: 1.4,
     });
   }
   state.lifeCredits.lives = preset.lives;
@@ -42,16 +47,6 @@ export function prepareShot(shotName, state, step, update, scriptInputFrame) {
   state.enemies = preset.enemies;
   state.pops = [];
   state.grazeSparks = [];
-  if (shotName === "cover") {
-    const imp = state.enemies.find((enemy) => enemy.kind === "RAIN IMP");
-    if (imp) {
-      const passingShot = {
-        x: state.player.x + 60, y: state.player.y, radius: 8, alive: true, grazed: false,
-      };
-      imp.shots.push(passingShot);
-      updateGraze(state.player, [passingShot], state.grazeSparks, 0);
-    }
-  }
   state.candleBoats = makeCandleFleet();
   for (let i = preset.candlesRemaining; i < state.candleBoats.length; i++) {
     state.candleBoats[i].alive = false;
