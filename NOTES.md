@@ -63,3 +63,11 @@ Phase 1 foundation
 - Re-captured all four deterministic 1280x800 JPEG scenes and checked the full-size images plus a 250px thumbnail contact sheet.
 - Added a pre-copy check for exactly four JPEG screenshots; the required dossier caps remain unchanged.
 - Verified two `node main.ts` runs produced identical dossier hashes and copied all four screenshots under the byte limit.
+- Targeted the cover HUD to eight text runs while preserving score, lives, wave, and Fever visibility.
+- Combined the title with the life count, enlarged that plate, and removed cover-only credits clutter.
+- Enlarged the Eclipse Toad and placed it behind the Hoi An shopfronts, partly covering the full moon.
+- Kept the labeled Moon and boss-health bars, enlarged the weak-spot cue, and retained the 5-STAR CHAIN headline.
+- Re-captured all four deterministic screenshots and inspected each full-size image.
+- Reviewed a temporary 250px four-shot contact sheet; cover title, toad silhouette, and chain callout remain distinct.
+- Tightened `main.ts` to validate the exact four screenshot names and per-file byte cap.
+- Ran `node main.ts` twice; dossier output hashes matched and all JPEGs remained within the limit.

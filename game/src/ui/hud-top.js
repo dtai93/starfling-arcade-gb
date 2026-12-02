@@ -9,6 +9,10 @@ function plate(ctx, x, y, w, h) {
 }
 
 export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever = 0, feverActive = false, feverSeconds = 0, chain = 0, cover = false }) {
+  if (cover) {
+    drawCoverHudTop(ctx, { score, best, lives, wave, fever });
+    return;
+  }
   plate(ctx, 22, 14, 240, 103);
   ctx.textAlign = "left"; ctx.fillStyle = "#fff1c8";
   ctx.font = `bold ${cover ? 24 : 20}px Trebuchet MS`; ctx.fillText("STARFLING", 38, 40);
@@ -35,6 +39,29 @@ export function drawHudTop(ctx, { score, best, lives, credits = 2, wave, fever =
   meter.addColorStop(0, "#df9c50"); meter.addColorStop(1, fever >= 1 ? "#ffe071" : "#efbd58");
   ctx.fillStyle = meter;
   if (fever > 0) { ctx.beginPath(); ctx.roundRect(1031, 84, 204 * Math.min(1, fever), 14, 7); ctx.fill(); }
+}
+
+function drawCoverHudTop(ctx, { score, best, lives, wave, fever }) {
+  plate(ctx, 22, 14, 390, 64);
+  ctx.textAlign = "left"; ctx.fillStyle = "#fff1c8";
+  ctx.font = "bold 30px Trebuchet MS";
+  ctx.fillText(`STARFLING · LIVES ${lives}`, 38, 55);
+
+  plate(ctx, 427, 13, 426, 91);
+  ctx.textAlign = "center"; ctx.fillStyle = "#ffe6a3";
+  ctx.font = "bold 52px Trebuchet MS";
+  ctx.fillText(Math.floor(score).toLocaleString("en-US"), 640, 64);
+  ctx.font = "bold 22px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
+  ctx.fillText(`SCORE · HI ${Math.floor(best).toLocaleString("en-US")}`, 640, 91);
+
+  plate(ctx, 978, 14, 280, 86);
+  ctx.textAlign = "left"; ctx.font = "bold 22px Trebuchet MS"; ctx.fillStyle = "#fff1c8";
+  ctx.fillText(`WAVE ${wave} · FEVER ${Math.round(fever * 100)}%`, 995, 47);
+  ctx.fillStyle = "#3e3455"; ctx.beginPath(); ctx.roundRect(995, 62, 246, 17, 8); ctx.fill();
+  const meter = ctx.createLinearGradient(995, 62, 1241, 79);
+  meter.addColorStop(0, "#df9c50"); meter.addColorStop(1, fever >= 1 ? "#ffe071" : "#efbd58");
+  ctx.fillStyle = meter;
+  if (fever > 0) { ctx.beginPath(); ctx.roundRect(995, 62, 246 * Math.min(1, fever), 17, 8); ctx.fill(); }
 }
 
 function drawRaftIcon(ctx, x, y) {

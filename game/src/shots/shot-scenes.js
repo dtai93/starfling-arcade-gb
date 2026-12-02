@@ -58,7 +58,7 @@ export function drawShotDecor(ctx, name) {
     ctx.fillStyle = "#fff1bd"; ctx.font = "bold 52px Trebuchet MS";
     ctx.strokeStyle = "#251836"; ctx.lineWidth = 12; ctx.strokeText("5-STAR CHAIN!", 0, 0);
     ctx.fillText("5-STAR CHAIN!", 0, 0); ctx.restore();
-    badge(ctx, "WEAK SPOT x3", 1060, 405, "#ffd75f", 32);
+    badge(ctx, "WEAK SPOT x3", 1060, 405, "#ffd75f", 36);
   } else if (name === "aim") {
     ctx.fillStyle = "rgba(31,25,55,.92)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(342, 113, 596, 68, 13); ctx.fill(); ctx.stroke();

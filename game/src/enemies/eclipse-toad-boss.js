@@ -79,9 +79,9 @@ export function drawBossStatus(ctx, boss) {
   if (boss.coverHero) {
     ctx.fillStyle = "rgba(31,25,55,.96)"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.roundRect(24, 126, 438, 112, 13); ctx.fill(); ctx.stroke();
-    ctx.textAlign = "center"; ctx.fillStyle = "#fff1bd"; ctx.font = "bold 28px Trebuchet MS";
-    ctx.fillText("ECLIPSE TOAD", 243, 158);
-    drawCoverBossBar(ctx, "MOON", 173, boss.moon, "#f5d276");
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff1bd"; ctx.font = "bold 23px Trebuchet MS";
+    ctx.fillText("ECLIPSE TOAD · MOON", 243, 158);
+    drawCoverBossBar(ctx, "", 173, boss.moon, "#f5d276");
     drawCoverBossBar(ctx, "BOSS HP", 205, boss.hp / boss.maxHp, "#f27467");
     return;
   }
@@ -95,8 +95,10 @@ export function drawBossStatus(ctx, boss) {
 }
 
 function drawCoverBossBar(ctx, title, y, value, color) {
-  ctx.textAlign = "left"; ctx.font = "bold 24px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
-  ctx.fillText(title, 36, y + 21);
+  if (title) {
+    ctx.textAlign = "left"; ctx.font = "bold 22px Trebuchet MS"; ctx.fillStyle = "#fff2ce";
+    ctx.fillText(title, 36, y + 21);
+  }
   ctx.fillStyle = "#211a39"; ctx.strokeStyle = "#efc96e"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(140, y, 310, 24, 8); ctx.fill(); ctx.stroke();
   ctx.fillStyle = color; ctx.beginPath();

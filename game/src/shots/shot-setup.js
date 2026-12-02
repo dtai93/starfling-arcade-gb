@@ -36,8 +36,8 @@ export function prepareShot(shotName, state, step, update, scriptInputFrame) {
   }
   if (state.eclipseBoss && shotName === "cover") {
     Object.assign(state.eclipseBoss, {
-      x: 800, y: 290, rise: 1, moon: 0.65, hp: 6, phase: "lash", lash: 0.72,
-      tongueX: 650, tongueY: 505, coverHero: true, artScale: 1.4,
+      x: 800, y: 320, rise: 1, moon: 0.65, hp: 6, phase: "lash", lash: 0.72,
+      tongueX: 650, tongueY: 505, coverHero: true, artScale: 1.65,
     });
   }
   state.lifeCredits.lives = preset.lives;

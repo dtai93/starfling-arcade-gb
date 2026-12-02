@@ -1,5 +1,5 @@
 // Copy the static game and screenshots, then write the gate's byte-exact dossier.
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -19,9 +19,20 @@ const caps = {
 if (!existsSync(gameSource) || !existsSync(screenshotSource)) {
   throw new Error('main.ts requires both game/ and screenshots/ beside it');
 }
-const screenshots = readdirSync(screenshotSource);
-if (screenshots.length !== 4 || screenshots.some((name) => !/\.jpg$/i.test(name))) {
-  throw new Error('screenshots/ must contain exactly four JPEG files');
+const screenshots = readdirSync(screenshotSource).sort();
+const expectedScreenshots = [
+  '1-cover.jpg',
+  '2-aim-telegraph.jpg',
+  '3-boss-fever.jpg',
+  '4-game-over.jpg',
+];
+if (JSON.stringify(screenshots) !== JSON.stringify(expectedScreenshots)) {
+  throw new Error('screenshots/ must contain exactly the four named JPEG files');
+}
+for (const name of screenshots) {
+  if (statSync(join(screenshotSource, name)).size > caps.screenshots.max_bytes) {
+    throw new Error(`${name} exceeds the screenshot byte limit`);
+  }
 }
 mkdirSync(out, { recursive: true });
 for (const [source, name] of [[gameSource, 'game'], [screenshotSource, 'screenshots']]) {
